@@ -9,53 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as GalleryRouteImport } from './routes/gallery'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as VisaIndexRouteImport } from './routes/visa.index'
-import { Route as PackagesIndexRouteImport } from './routes/packages.index'
-import { Route as HotelsIndexRouteImport } from './routes/hotels.index'
-import { Route as DealsIndexRouteImport } from './routes/deals.index'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ActivitiesUaeIndexRouteImport } from './routes/activities-uae.index'
-import { Route as VisaSlugRouteImport } from './routes/visa.$slug'
-import { Route as PackagesSlugRouteImport } from './routes/packages.$slug'
-import { Route as HotelsSlugRouteImport } from './routes/hotels.$slug'
-import { Route as DealsSlugRouteImport } from './routes/deals.$slug'
-import { Route as AdminVisasRouteImport } from './routes/admin.visas'
-import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
-import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
-import { Route as AdminLoginRouteImport } from './routes/admin.login'
-import { Route as AdminHotelsRouteImport } from './routes/admin.hotels'
-import { Route as AdminGalleryRouteImport } from './routes/admin.gallery'
-import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
-import { Route as AdminDestinationsRouteImport } from './routes/admin.destinations'
-import { Route as AdminDealsRouteImport } from './routes/admin.deals'
-import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
-import { Route as AdminActivitiesRouteImport } from './routes/admin.activities'
 import { Route as ActivitiesUaeSlugRouteImport } from './routes/activities-uae.$slug'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminActivitiesRouteImport } from './routes/admin.activities'
+import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminDealsRouteImport } from './routes/admin.deals'
+import { Route as AdminDestinationsRouteImport } from './routes/admin.destinations'
+import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
+import { Route as AdminGalleryRouteImport } from './routes/admin.gallery'
+import { Route as AdminHotelsRouteImport } from './routes/admin.hotels'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminVisasRouteImport } from './routes/admin.visas'
+import { Route as DealsIndexRouteImport } from './routes/deals.index'
+import { Route as DealsSlugRouteImport } from './routes/deals.$slug'
+import { Route as HotelsIndexRouteImport } from './routes/hotels.index'
+import { Route as HotelsSlugRouteImport } from './routes/hotels.$slug'
+import { Route as PackagesIndexRouteImport } from './routes/packages.index'
+import { Route as PackagesSlugRouteImport } from './routes/packages.$slug'
+import { Route as VisaIndexRouteImport } from './routes/visa.index'
+import { Route as VisaSlugRouteImport } from './routes/visa.$slug'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GalleryRoute = GalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -63,29 +48,34 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VisaIndexRoute = VisaIndexRouteImport.update({
-  id: '/visa/',
-  path: '/visa/',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PackagesIndexRoute = PackagesIndexRouteImport.update({
-  id: '/packages/',
-  path: '/packages/',
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HotelsIndexRoute = HotelsIndexRouteImport.update({
-  id: '/hotels/',
-  path: '/hotels/',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DealsIndexRoute = DealsIndexRouteImport.update({
-  id: '/deals/',
-  path: '/deals/',
+const ActivitiesUaeIndexRoute = ActivitiesUaeIndexRouteImport.update({
+  id: '/activities-uae/',
+  path: '/activities-uae/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivitiesUaeSlugRoute = ActivitiesUaeSlugRouteImport.update({
+  id: '/activities-uae/$slug',
+  path: '/activities-uae/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -93,74 +83,9 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const ActivitiesUaeIndexRoute = ActivitiesUaeIndexRouteImport.update({
-  id: '/activities-uae/',
-  path: '/activities-uae/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VisaSlugRoute = VisaSlugRouteImport.update({
-  id: '/visa/$slug',
-  path: '/visa/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PackagesSlugRoute = PackagesSlugRouteImport.update({
-  id: '/packages/$slug',
-  path: '/packages/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HotelsSlugRoute = HotelsSlugRouteImport.update({
-  id: '/hotels/$slug',
-  path: '/hotels/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DealsSlugRoute = DealsSlugRouteImport.update({
-  id: '/deals/$slug',
-  path: '/deals/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminVisasRoute = AdminVisasRouteImport.update({
-  id: '/visas',
-  path: '/visas',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminPackagesRoute = AdminPackagesRouteImport.update({
-  id: '/packages',
-  path: '/packages',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminHotelsRoute = AdminHotelsRouteImport.update({
-  id: '/hotels',
-  path: '/hotels',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminGalleryRoute = AdminGalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminEnquiriesRoute = AdminEnquiriesRouteImport.update({
-  id: '/enquiries',
-  path: '/enquiries',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminDestinationsRoute = AdminDestinationsRouteImport.update({
-  id: '/destinations',
-  path: '/destinations',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminDealsRoute = AdminDealsRouteImport.update({
-  id: '/deals',
-  path: '/deals',
+const AdminActivitiesRoute = AdminActivitiesRouteImport.update({
+  id: '/activities',
+  path: '/activities',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBookingsRoute = AdminBookingsRouteImport.update({
@@ -168,14 +93,89 @@ const AdminBookingsRoute = AdminBookingsRouteImport.update({
   path: '/bookings',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminActivitiesRoute = AdminActivitiesRouteImport.update({
-  id: '/activities',
-  path: '/activities',
+const AdminDealsRoute = AdminDealsRouteImport.update({
+  id: '/deals',
+  path: '/deals',
   getParentRoute: () => AdminRoute,
 } as any)
-const ActivitiesUaeSlugRoute = ActivitiesUaeSlugRouteImport.update({
-  id: '/activities-uae/$slug',
-  path: '/activities-uae/$slug',
+const AdminDestinationsRoute = AdminDestinationsRouteImport.update({
+  id: '/destinations',
+  path: '/destinations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEnquiriesRoute = AdminEnquiriesRouteImport.update({
+  id: '/enquiries',
+  path: '/enquiries',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleryRoute = AdminGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHotelsRoute = AdminHotelsRouteImport.update({
+  id: '/hotels',
+  path: '/hotels',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPackagesRoute = AdminPackagesRouteImport.update({
+  id: '/packages',
+  path: '/packages',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVisasRoute = AdminVisasRouteImport.update({
+  id: '/visas',
+  path: '/visas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const DealsIndexRoute = DealsIndexRouteImport.update({
+  id: '/deals/',
+  path: '/deals/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DealsSlugRoute = DealsSlugRouteImport.update({
+  id: '/deals/$slug',
+  path: '/deals/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HotelsIndexRoute = HotelsIndexRouteImport.update({
+  id: '/hotels/',
+  path: '/hotels/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HotelsSlugRoute = HotelsSlugRouteImport.update({
+  id: '/hotels/$slug',
+  path: '/hotels/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PackagesIndexRoute = PackagesIndexRouteImport.update({
+  id: '/packages/',
+  path: '/packages/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PackagesSlugRoute = PackagesSlugRouteImport.update({
+  id: '/packages/$slug',
+  path: '/packages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisaIndexRoute = VisaIndexRouteImport.update({
+  id: '/visa/',
+  path: '/visa/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisaSlugRoute = VisaSlugRouteImport.update({
+  id: '/visa/$slug',
+  path: '/visa/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -382,32 +382,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gallery': {
-      id: '/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof GalleryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -417,39 +396,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/visa/': {
-      id: '/visa/'
-      path: '/visa'
-      fullPath: '/visa/'
-      preLoaderRoute: typeof VisaIndexRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/packages/': {
-      id: '/packages/'
-      path: '/packages'
-      fullPath: '/packages/'
-      preLoaderRoute: typeof PackagesIndexRouteImport
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/hotels/': {
-      id: '/hotels/'
-      path: '/hotels'
-      fullPath: '/hotels/'
-      preLoaderRoute: typeof HotelsIndexRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/deals/': {
-      id: '/deals/'
-      path: '/deals'
-      fullPath: '/deals/'
-      preLoaderRoute: typeof DealsIndexRouteImport
+    '/activities-uae/': {
+      id: '/activities-uae/'
+      path: '/activities-uae'
+      fullPath: '/activities-uae/'
+      preLoaderRoute: typeof ActivitiesUaeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities-uae/$slug': {
+      id: '/activities-uae/$slug'
+      path: '/activities-uae/$slug'
+      fullPath: '/activities-uae/$slug'
+      preLoaderRoute: typeof ActivitiesUaeSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -459,102 +445,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/activities-uae/': {
-      id: '/activities-uae/'
-      path: '/activities-uae'
-      fullPath: '/activities-uae/'
-      preLoaderRoute: typeof ActivitiesUaeIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/visa/$slug': {
-      id: '/visa/$slug'
-      path: '/visa/$slug'
-      fullPath: '/visa/$slug'
-      preLoaderRoute: typeof VisaSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/packages/$slug': {
-      id: '/packages/$slug'
-      path: '/packages/$slug'
-      fullPath: '/packages/$slug'
-      preLoaderRoute: typeof PackagesSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hotels/$slug': {
-      id: '/hotels/$slug'
-      path: '/hotels/$slug'
-      fullPath: '/hotels/$slug'
-      preLoaderRoute: typeof HotelsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/deals/$slug': {
-      id: '/deals/$slug'
-      path: '/deals/$slug'
-      fullPath: '/deals/$slug'
-      preLoaderRoute: typeof DealsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/visas': {
-      id: '/admin/visas'
-      path: '/visas'
-      fullPath: '/admin/visas'
-      preLoaderRoute: typeof AdminVisasRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/payments': {
-      id: '/admin/payments'
-      path: '/payments'
-      fullPath: '/admin/payments'
-      preLoaderRoute: typeof AdminPaymentsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/packages': {
-      id: '/admin/packages'
-      path: '/packages'
-      fullPath: '/admin/packages'
-      preLoaderRoute: typeof AdminPackagesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/hotels': {
-      id: '/admin/hotels'
-      path: '/hotels'
-      fullPath: '/admin/hotels'
-      preLoaderRoute: typeof AdminHotelsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/gallery': {
-      id: '/admin/gallery'
-      path: '/gallery'
-      fullPath: '/admin/gallery'
-      preLoaderRoute: typeof AdminGalleryRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/enquiries': {
-      id: '/admin/enquiries'
-      path: '/enquiries'
-      fullPath: '/admin/enquiries'
-      preLoaderRoute: typeof AdminEnquiriesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/destinations': {
-      id: '/admin/destinations'
-      path: '/destinations'
-      fullPath: '/admin/destinations'
-      preLoaderRoute: typeof AdminDestinationsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/deals': {
-      id: '/admin/deals'
-      path: '/deals'
-      fullPath: '/admin/deals'
-      preLoaderRoute: typeof AdminDealsRouteImport
+    '/admin/activities': {
+      id: '/admin/activities'
+      path: '/activities'
+      fullPath: '/admin/activities'
+      preLoaderRoute: typeof AdminActivitiesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/bookings': {
@@ -564,18 +459,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBookingsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/activities': {
-      id: '/admin/activities'
-      path: '/activities'
-      fullPath: '/admin/activities'
-      preLoaderRoute: typeof AdminActivitiesRouteImport
+    '/admin/deals': {
+      id: '/admin/deals'
+      path: '/deals'
+      fullPath: '/admin/deals'
+      preLoaderRoute: typeof AdminDealsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/activities-uae/$slug': {
-      id: '/activities-uae/$slug'
-      path: '/activities-uae/$slug'
-      fullPath: '/activities-uae/$slug'
-      preLoaderRoute: typeof ActivitiesUaeSlugRouteImport
+    '/admin/destinations': {
+      id: '/admin/destinations'
+      path: '/destinations'
+      fullPath: '/admin/destinations'
+      preLoaderRoute: typeof AdminDestinationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/enquiries': {
+      id: '/admin/enquiries'
+      path: '/enquiries'
+      fullPath: '/admin/enquiries'
+      preLoaderRoute: typeof AdminEnquiriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/gallery': {
+      id: '/admin/gallery'
+      path: '/gallery'
+      fullPath: '/admin/gallery'
+      preLoaderRoute: typeof AdminGalleryRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/hotels': {
+      id: '/admin/hotels'
+      path: '/hotels'
+      fullPath: '/admin/hotels'
+      preLoaderRoute: typeof AdminHotelsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/packages': {
+      id: '/admin/packages'
+      path: '/packages'
+      fullPath: '/admin/packages'
+      preLoaderRoute: typeof AdminPackagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/visas': {
+      id: '/admin/visas'
+      path: '/visas'
+      fullPath: '/admin/visas'
+      preLoaderRoute: typeof AdminVisasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/deals/': {
+      id: '/deals/'
+      path: '/deals'
+      fullPath: '/deals/'
+      preLoaderRoute: typeof DealsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deals/$slug': {
+      id: '/deals/$slug'
+      path: '/deals/$slug'
+      fullPath: '/deals/$slug'
+      preLoaderRoute: typeof DealsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hotels/': {
+      id: '/hotels/'
+      path: '/hotels'
+      fullPath: '/hotels/'
+      preLoaderRoute: typeof HotelsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hotels/$slug': {
+      id: '/hotels/$slug'
+      path: '/hotels/$slug'
+      fullPath: '/hotels/$slug'
+      preLoaderRoute: typeof HotelsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/packages/': {
+      id: '/packages/'
+      path: '/packages'
+      fullPath: '/packages/'
+      preLoaderRoute: typeof PackagesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/packages/$slug': {
+      id: '/packages/$slug'
+      path: '/packages/$slug'
+      fullPath: '/packages/$slug'
+      preLoaderRoute: typeof PackagesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visa/': {
+      id: '/visa/'
+      path: '/visa'
+      fullPath: '/visa/'
+      preLoaderRoute: typeof VisaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visa/$slug': {
+      id: '/visa/$slug'
+      path: '/visa/$slug'
+      fullPath: '/visa/$slug'
+      preLoaderRoute: typeof VisaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
