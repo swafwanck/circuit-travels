@@ -19,7 +19,8 @@ const toneMap: Record<string, string> = {
 export function SpotlightTicker() {
   const loop = [...items, ...items];
   return (
-    <div className="relative isolate">
+    // <div className="relative isolate">
+     <div className="relative isolate overflow-hidden">
       {/* Layered gradient bar */}
       <div className="relative overflow-hidden bg-black">
         {/* animated conic sheen */}
