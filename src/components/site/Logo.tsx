@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 // import logoAsset from "../../../src/assets/circuit-logo.png.asset.json";
 // import logo from "../../../src/assets/image/circuit-logo.png";
-import logo from "../../../src/assets/image/circuits_logo_2.png";
+import logo from "../../../src/assets/image/Circuits_Logo_2.png";
 
 export function Logo({ className = "" }: { className?: string; showText?: boolean }) {
   return (
