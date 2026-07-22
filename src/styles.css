@@ -88,10 +88,8 @@
   --gradient-mint: linear-gradient(135deg, oklch(0.82 0.14 165), oklch(0.86 0.10 220));
   --gradient-lavender: linear-gradient(135deg, oklch(0.85 0.10 305), oklch(0.78 0.14 260));
   --gradient-card: linear-gradient(180deg, oklch(1 0 0 / 0.85), oklch(1 0 0 / 0.55));
-  --gradient-mesh: radial-gradient(at 20% 20%, oklch(0.86 0.14 220 / 0.6) 0px, transparent 50%),
-                   radial-gradient(at 80% 10%, oklch(0.86 0.16 45 / 0.55) 0px, transparent 50%),
-                   radial-gradient(at 70% 80%, oklch(0.82 0.14 305 / 0.5) 0px, transparent 50%),
-                   radial-gradient(at 15% 85%, oklch(0.82 0.14 165 / 0.55) 0px, transparent 50%);
+  --gradient-mesh: radial-gradient(at 30% 30%, oklch(95.602% 0.02178 17.267) 0px, transparent 50%);
+                  
 
   --shadow-glass: 0 8px 32px -8px oklch(0.32 0.12 240 / 0.18);
   --shadow-premium: 0 30px 70px -25px oklch(0.32 0.12 240 / 0.35);

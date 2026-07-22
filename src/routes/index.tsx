@@ -54,12 +54,36 @@ function Home() {
           <HeroSlider />
         </motion.div>
       </section>
+      
+
+      {/* GALLERY POSTER SLIDER */}
+      < section className="container-page pb-15 sm:pb-24 pt-19" >
+        {/* <div className="mb-6 sm:mb-10">
+          <SectionHeader align="left" eyebrow="Poster Wall" title={<>Travel <span className="italic text-gradient-sunset">postcards</span> in motion</>} subtitle="A rotating showcase of the destinations we love — tap through the reel." />
+        </div> */}
+        < GallerySlider />
+      </section >
+
+      {/* TRENDING PACKAGES */}
+      < section className="container-page pb-10 sm:pb-24 " >
+        <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
+          <SectionHeader align="left" eyebrow="Packages" title="Curated Journeys for Every Explorer" subtitle="Premium travel experiences crafted for unforgettable memories." />
+          <Link to="/packages" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-red-500 hover:text-primary-foreground transition-colors">
+            Packages <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {trending.map((p, i) => <PackageCard key={p.slug} pkg={p} index={i} />)}
+        </div>
+      </section >
+
+
       <section className="relative">
-        <div className="absolute inset-0 bg-mesh opacity-70" />
-        <div className="absolute top-24 -left-24 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-sky/40 blur-3xl animate-float" />
+        <div className="absolute inset-0 bg-mesh blur-3xl opacity-70" />
+        <div className="absolute top-24 -left-24 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-sky/10 blur-3xl animate-float" />
         <div className="absolute -top-10 right-0 h-72 w-72 sm:h-96 sm:w-96 rounded-full animate-float" style={{ animationDelay: "2s" }} />
 
-        <div className="relative container-page pt-14 sm:pt-20 pb-14 sm:pb-20">
+        <div className="relative container-page pt-5 sm:pt-5 pb-14 sm:pb-20">
           {/* <motion.div
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
             className="max-w-3xl"
@@ -201,7 +225,7 @@ function Home() {
 
             <motion.div
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}
-              className="col-span-2 md:col-span-2 relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-ocean-gradient p-5 sm:p-7 text-white shadow-premium"
+              className="col-span-2 md:col-span-2 relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-ocean-gradient p-5 sm:p-7 text-white "
             >
               <div className="absolute -top-16 -right-16 h-40 sm:h-48 w-40 sm:w-48 rounded-full" />
               <div className="relative">
@@ -221,7 +245,7 @@ function Home() {
 
             <motion.div
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.7 }}
-              className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-sunset-gradient p-4 sm:p-6 text-white shadow-premium md:col-span-1 min-w-0"
+              className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-sunset-gradient p-4 sm:p-6 text-white md:col-span-1 min-w-0"
             >
               <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6" />
               <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.16em] opacity-90">Live Deals</p>
@@ -231,7 +255,7 @@ function Home() {
 
             <motion.div
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.7 }}
-              className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-mint-gradient p-4 sm:p-6 text-ocean-deep shadow-premium md:col-span-1 min-w-0"
+              className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-mint-gradient p-4 sm:p-6 text-ocean-deep md:col-span-1 min-w-0"
             >
               <Compass className="h-5 w-5 sm:h-6 sm:w-6" />
               <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.16em] opacity-80">UAE Activities</p>
@@ -242,29 +266,8 @@ function Home() {
         </div>
       </section >
 
-      {/* GALLERY POSTER SLIDER */}
-      < section className="container-page pb-16 sm:pb-24 pt-15" >
-        {/* <div className="mb-6 sm:mb-10">
-          <SectionHeader align="left" eyebrow="Poster Wall" title={<>Travel <span className="italic text-gradient-sunset">postcards</span> in motion</>} subtitle="A rotating showcase of the destinations we love — tap through the reel." />
-        </div> */}
-        < GallerySlider />
-      </section >
-
-      {/* TRENDING PACKAGES */}
-      < section className="container-page pb-16 sm:pb-24 pt-5" >
-        <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
-          <SectionHeader align="left" eyebrow="Packages" title="Curated Journeys for Every Explorer" subtitle="Premium travel experiences crafted for unforgettable memories." />
-          <Link to="/packages" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-red-500 hover:text-primary-foreground transition-colors">
-            Packages <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {trending.map((p, i) => <PackageCard key={p.slug} pkg={p} index={i} />)}
-        </div>
-      </section >
-
       {/* DEALS STRIP */}
-      < section className="container-page pb-16 sm:pb-20" >
+      < section className="container-page pb-16 pt-19 sm:pb-20" >
         <div className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-sunset via-coral to-ocean p-6 sm:p-10 md:p-12 text-white shadow-premium">
           <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/20 blur-3xl animate-blob" />
           <div className="relative flex flex-col md:flex-row items-start md:items-end justify-between gap-4 sm:gap-6">
