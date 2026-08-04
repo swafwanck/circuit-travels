@@ -3,25 +3,16 @@ import { useState } from "react";
 import { Check, MapPin, Clock, Shield, Star, Zap, Info, ChevronRight, Users, Globe, Ticket } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
-import { uaeActivities } from "./../data/travel";
+import { useActivity } from "./../lib/content";
+import type { UIActivityFull } from "./../lib/content";
 import { useEnquiry } from "./../components/site/EnquiryProvider";
 
 export const Route = createFileRoute("/activities-uae/$slug")({
-  loader: ({ params }) => {
-    const activity = uaeActivities.find((a) => a.slug === params.slug);
-    if (!activity) throw notFound();
-    return { activity };
-  },
-  head: ({ loaderData }) => ({
+  head: () => ({
     meta: [
-      { title: `${loaderData?.activity.name} — Circuit Travels UAE` },
-      { name: "description", content: loaderData?.activity.summary ?? "" },
-      { property: "og:title", content: loaderData?.activity.name },
-      { property: "og:description", content: loaderData?.activity.summary },
-      { property: "og:image", content: loaderData?.activity.image },
-      { property: "og:url", content: `/activities-uae/${loaderData?.activity.slug}` },
+      { title: "Activity — Circuit Travels" },
+      { name: "description", content: "Explore activity details, pricing and inclusions with Circuit Travels." },
     ],
-    links: [{ rel: "canonical", href: `/activities-uae/${loaderData?.activity.slug}` }],
   }),
   notFoundComponent: () => (
     <div className="min-h-screen grid place-items-center"><p>Activity not found.</p></div>
@@ -33,9 +24,21 @@ export const Route = createFileRoute("/activities-uae/$slug")({
 });
 
 function ActivityDetail() {
-  const { activity } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { data: activity, isLoading } = useActivity(slug);
+
+  if (isLoading) {
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+  if (!activity) {
+    return <div className="min-h-screen grid place-items-center"><p>Activity not found.</p></div>;
+  }
+  return <ActivityDetailView activity={activity} />;
+}
+
+function ActivityDetailView({ activity }: { activity: UIActivityFull }) {
   const { open } = useEnquiry();
-  const tabs = ["overview", "included", "meeting",] as const;
+  const tabs = ["overview", "included", "meeting", "cancellation"] as const;
   type Tab = (typeof tabs)[number];
   const [tab, setTab] = useState<Tab>("overview");
   const [activeImg, setActiveImg] = useState<string>(activity.gallery[0] ?? activity.image);
@@ -72,15 +75,15 @@ function ActivityDetail() {
               <span className="rounded-full bg-sunset-gradient px-3 py-1 text-[10px] font-bold text-white shadow-glow">
                 Save {savings}%
               </span>
-              {/* <span className="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur px-3 py-1 text-[10px] font-semibold text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur px-3 py-1 text-[10px] font-semibold text-primary">
                 <Star className="h-3 w-3 fill-current" /> Bestseller
-              </span> */}
+              </span>
             </div>
             <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 text-white">
               <div className="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs opacity-95">
                 <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {activity.city}</span>
                 <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {activity.duration}</span>
-                {/* <span className="flex items-center gap-1"><Globe className="h-3.5 w-3.5" /> EN / AR guide</span> */}
+                <span className="flex items-center gap-1"><Globe className="h-3.5 w-3.5" /> EN / AR guide</span>
               </div>
               <h1 className="mt-1.5 font-display text-2xl sm:text-4xl md:text-5xl font-bold leading-tight drop-shadow">
                 {activity.name}
@@ -105,9 +108,9 @@ function ActivityDetail() {
         </div>
 
         {/* Trust ribbon */}
-        {/* <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
           {[
-            { //icon: Zap, label: "Instant confirmation" },
+            { icon: Zap, label: "Instant confirmation" },
             { icon: Shield, label: "Free cancellation 24h" },
             { icon: Ticket, label: "Mobile voucher" },
             { icon: Users, label: "Small groups" },
@@ -116,7 +119,7 @@ function ActivityDetail() {
               <Icon className="h-4 w-4 shrink-0" /> {label}
             </div>
           ))}
-        </div> */}
+        </div>
       </section>
 
       {/* Main content: content + sticky booking */}
@@ -124,8 +127,8 @@ function ActivityDetail() {
         <div className="min-w-0 space-y-10">
           {/* Packages */}
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-black">Choose your package</h2>
-            <p className="mt-1 text-xs sm:text-sm text-black">Instant confirmation on all options.</p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-ocean-deep">Choose your package</h2>
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">Instant confirmation on all options.</p>
             <div className="mt-5 space-y-3">
               {[
                 { name: "Standard shared tour", desc: "Shared group · standard transfer · English guide", price: activity.offerPrice, tag: "Most popular" },
@@ -138,23 +141,23 @@ function ActivityDetail() {
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-display text-base sm:text-lg font-bold text-black">{p.name}</h3>
+                      <h3 className="font-display text-base sm:text-lg font-bold text-ocean-deep">{p.name}</h3>
                       <span className="rounded-full bg-sunset-gradient px-2 py-0.5 text-[9px] font-bold text-white">
                         {p.tag}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs sm:text-sm text-black">{p.desc}</p>
-                    <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-black">
-                      {/* <span className="flex items-center gap-1"><Check className="h-3 w-3 text-green-600" /> Instant confirm</span> */}
-                      {/* <span className="flex items-center gap-1"><Check className="h-3 w-3 text-green-600" /> Free cancellation</span> */}
-                      {/* <span className="flex items-center gap-1"><Check className="h-3 w-3 text-green-600" /> Mobile voucher</span> */}
+                    <p className="mt-1 text-xs sm:text-sm text-muted-foreground">{p.desc}</p>
+                    <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-muted-foreground">
+                      <span className="flex items-center gap-1"><Check className="h-3 w-3 text-green-600" /> Instant confirm</span>
+                      <span className="flex items-center gap-1"><Check className="h-3 w-3 text-green-600" /> Free cancellation</span>
+                      <span className="flex items-center gap-1"><Check className="h-3 w-3 text-green-600" /> Mobile voucher</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between sm:flex-col sm:items-end gap-3">
                     <div className="sm:text-right">
-                      <p className="text-[10px] text-black">from</p>
-                      <p className="font-display text-xl font-bold text-black leading-none">${p.price}</p>
-                      <p className="text-[10px] text-black">per person</p>
+                      <p className="text-[10px] text-muted-foreground">from</p>
+                      <p className="font-display text-xl font-bold text-ocean-deep leading-none">${p.price}</p>
+                      <p className="text-[10px] text-muted-foreground">per person</p>
                     </div>
                     <button
                       onClick={() => open({ variant: "booking", title: `${p.name}: ${activity.name}`, subject: `${activity.name} — ${p.name}`, amount: p.price, currency: "USD", itemType: "activity", itemId: `${activity.slug}:${p.name}` })}
@@ -176,11 +179,11 @@ function ActivityDetail() {
                   key={t}
                   onClick={() => setTab(t)}
                   className={`px-3 sm:px-5 py-3 text-xs sm:text-sm font-semibold capitalize transition-colors relative whitespace-nowrap ${
-                    tab === t ? "text-sunset" : "text-black hover:text-sunset"
+                    tab === t ? "text-primary" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {t}
-                  {tab === t && <span className="absolute bottom-[-1px] left-0 right-0 h-0.5 bg-sunset rounded-full" />}
+                  {tab === t && <span className="absolute bottom-[-1px] left-0 right-0 h-0.5 bg-ocean-gradient rounded-full" />}
                 </button>
               ))}
             </div>
@@ -194,20 +197,20 @@ function ActivityDetail() {
                     <ul className="mt-3 grid sm:grid-cols-2 gap-2">
                       {activity.highlights.map((h: string) => (
                         <li key={h} className="flex items-start gap-3 rounded-2xl bg-secondary p-3">
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sunset text-white">
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ocean-gradient text-white">
                             <Check className="h-3.5 w-3.5" />
                           </span>
-                          <span className="text-sm text-black">{h}</span>
+                          <span className="text-sm">{h}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
                     <h3 className="font-display text-lg sm:text-xl font-bold">Good to know</h3>
-                    <ul className="mt-3 space-y-2 text-sm text-black">
-                      <li className="flex gap-2"><Info className="h-4 w-4 mt-0.5 text-sunset shrink-0" /> Duration: {activity.duration} (approx)</li>
-                      <li className="flex gap-2"><Info className="h-4 w-4 mt-0.5 text-sunset shrink-0" /> Language: English & Arabic guides</li>
-                      <li className="flex gap-2"><Info className="h-4 w-4 mt-0.5 text-sunset shrink-0" /> Voucher: mobile ticket accepted</li>
+                    <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                      <li className="flex gap-2"><Info className="h-4 w-4 mt-0.5 text-ocean shrink-0" /> Duration: {activity.duration} (approx)</li>
+                      <li className="flex gap-2"><Info className="h-4 w-4 mt-0.5 text-ocean shrink-0" /> Language: English & Arabic guides</li>
+                      <li className="flex gap-2"><Info className="h-4 w-4 mt-0.5 text-ocean shrink-0" /> Voucher: mobile ticket accepted</li>
                     </ul>
                   </div>
                 </>
@@ -217,21 +220,21 @@ function ActivityDetail() {
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div>
                     <h3 className="font-display text-lg font-bold flex items-center gap-2">
-                      <Check className="h-5 w-5 text-sunset" /> Included
+                      <Check className="h-5 w-5 text-green-600" /> Included
                     </h3>
                     <ul className="mt-3 space-y-2">
                       {activity.included.map((i: string) => (
-                        <li key={i} className="flex gap-2 text-sm text-black">
-                          <Check className="h-4 w-4 mt-0.5 text-sunset shrink-0" /> {i}
+                        <li key={i} className="flex gap-2 text-sm">
+                          <Check className="h-4 w-4 mt-0.5 text-green-600 shrink-0" /> {i}
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <h3 className="font-display text-lg font-bold flex items-center text-black gap-2">
-                      <Info className="h-5 w-5 text-sunset" /> Not included
+                    <h3 className="font-display text-lg font-bold flex items-center gap-2">
+                      <Info className="h-5 w-5 text-muted-foreground" /> Not included
                     </h3>
-                    <ul className="mt-3 space-y-2 text-sm text-black">
+                    <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                       <li>• Personal expenses</li>
                       <li>• Optional upgrades (VIP seating, private vehicle)</li>
                       <li>• Gratuities</li>
@@ -244,15 +247,15 @@ function ActivityDetail() {
                 <div className="space-y-4">
                   <h3 className="font-display text-lg sm:text-xl font-bold">Meeting & pickup</h3>
                   <div className="rounded-2xl bg-secondary p-4 flex items-start gap-3">
-                    <MapPin className="h-5 w-5 mt-0.5 text-black shrink-0" />
+                    <MapPin className="h-5 w-5 mt-0.5 text-primary shrink-0" />
                     <div>
                       <p className="font-semibold text-sm">{activity.meeting}</p>
-                      <p className="mt-1 text-xs text-black">Exact pickup time confirmed via WhatsApp the evening before your experience.</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Exact pickup time confirmed via WhatsApp the evening before your experience.</p>
                     </div>
                   </div>
                   <div className="rounded-2xl border border-border p-4">
                     <p className="text-sm font-semibold">What to bring</p>
-                    <ul className="mt-2 text-sm text-black space-y-1">
+                    <ul className="mt-2 text-sm text-muted-foreground space-y-1">
                       <li>• Government-issued ID / passport copy</li>
                       <li>• Booking voucher (digital is fine)</li>
                       <li>• Comfortable clothing & closed shoes</li>
@@ -261,7 +264,7 @@ function ActivityDetail() {
                 </div>
               )}
 
-              {/* {//tab === "cancellation" && (
+              {tab === "cancellation" && (
                 <div className="space-y-3">
                   <h3 className="font-display text-lg sm:text-xl font-bold">Cancellation policy</h3>
                   <div className="rounded-2xl bg-green-50 border border-green-200 p-4 text-sm">
@@ -274,7 +277,7 @@ function ActivityDetail() {
                     <li className="flex gap-2"><Check className="h-4 w-4 mt-0.5 text-ocean shrink-0" /> Less than 12h / no-show — non-refundable</li>
                   </ul>
                 </div>
-              )} */}
+              )}
             </div>
           </div>
         </div>
@@ -282,16 +285,16 @@ function ActivityDetail() {
         <aside className="lg:sticky lg:top-24 self-start">
           <div className="rounded-3xl bg-card shadow-premium p-5 sm:p-6 border border-border">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-black">from</p>
-              {/* <span className="rounded-full bg-sunset-gradient px-2 py-0.5 text-[10px] font-bold text-white">
-                -{//savings}%
-              </span> */}
+              <p className="text-xs text-muted-foreground">from</p>
+              <span className="rounded-full bg-sunset-gradient px-2 py-0.5 text-[10px] font-bold text-white">
+                -{savings}%
+              </span>
             </div>
             <div className="mt-1 flex items-end gap-2">
-              <p className="font-display text-3xl sm:text-4xl font-bold text-black leading-none">${activity.offerPrice}</p>
-              <p className="text-sm text-black line-through mb-0.5">${activity.price}</p>
+              <p className="font-display text-3xl sm:text-4xl font-bold text-ocean-deep leading-none">${activity.offerPrice}</p>
+              <p className="text-sm text-muted-foreground line-through mb-0.5">${activity.price}</p>
             </div>
-            <p className="text-[11px] text-black font-semibold mt-1">per person</p>
+            <p className="text-[11px] text-coral font-semibold mt-1">per person</p>
 
             <div className="mt-5 space-y-2.5">
               <button
@@ -302,19 +305,19 @@ function ActivityDetail() {
               </button>
               <button
                 onClick={() => open({ title: `Enquire: ${activity.name}`, subject: `${activity.name}, ${activity.city}` })}
-                className="w-full rounded-2xl bg-secondary py-3 text-sm font-semibold text-black hover:bg-black hover:text-white transition"
+                className="w-full rounded-2xl bg-secondary py-3 text-sm font-semibold text-primary hover:bg-secondary/70 transition"
               >
                 Send an enquiry
               </button>
             </div>
 
             <div className="mt-5 pt-5 border-t border-border grid grid-cols-3 gap-2 text-[10px] text-center text-muted-foreground">
-              {/* <div className="space-y-1"><Zap className="h-4 w-4 mx-auto text-ocean" /><p>Instant<br />confirm</p></div>
+              <div className="space-y-1"><Zap className="h-4 w-4 mx-auto text-ocean" /><p>Instant<br />confirm</p></div>
               <div className="space-y-1"><Shield className="h-4 w-4 mx-auto text-ocean" /><p>Free<br />cancel 24h</p></div>
-              <div className="space-y-1"><Star className="h-4 w-4 mx-auto text-ocean" /><p>Best price<br />guarantee</p></div> */}
+              <div className="space-y-1"><Star className="h-4 w-4 mx-auto text-ocean" /><p>Best price<br />guarantee</p></div>
             </div>
           </div>
-          <Link to="/activities-uae" className="mt-4 block text-center text-sm text-black font-semibold hover:text-sunset">← All activities</Link>
+          <Link to="/activities-uae" className="mt-4 block text-center text-sm text-primary font-semibold hover:underline">← All activities</Link>
         </aside>
       </section>
 

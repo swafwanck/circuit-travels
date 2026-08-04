@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Film, X, Play } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
+import { useGallery } from "./../lib/content";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -21,40 +22,38 @@ export const Route = createFileRoute("/gallery")({
   component: GalleryPage,
 });
 
-type Photo = { src: string; label: string; place: string; span?: string };
-type Video = { id: string; title: string; place: string; thumb: string };
+type Photo = { src: string; label: string; place: string };
+type Video = { id: string; title: string; place: string; thumb: string; file?: string };
 
-const photos: Photo[] = [
-  { src: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80", label: "Eiffel evenings", place: "Paris, France", span: "md:row-span-2" },
-  { src: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=1200&q=80", label: "Overwater blues", place: "Maldives" },
-  { src: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80", label: "Souk sunset", place: "Marrakech, Morocco" },
-  { src: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80", label: "Alpine hush", place: "Swiss Alps", span: "md:col-span-2" },
-  { src: "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80", label: "Neon lanes", place: "Tokyo, Japan" },
-  { src: "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?auto=format&fit=crop&w=1200&q=80", label: "Rice terraces", place: "Bali, Indonesia" },
-  { src: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1200&q=80", label: "Colosseum light", place: "Rome, Italy" },
-  { src: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=80", label: "Cliff villages", place: "Amalfi, Italy", span: "md:row-span-2" },
-  { src: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=80", label: "Marina lights", place: "Dubai, UAE" },
-  { src: "https://images.unsplash.com/photo-1519677100203-a0e668c92439?auto=format&fit=crop&w=1200&q=80", label: "Cherry season", place: "Kyoto, Japan" },
-  { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80", label: "Aurora nights", place: "Iceland", span: "md:col-span-2" },
-  { src: "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1200&q=80", label: "Turquoise coast", place: "Santorini, Greece" },
-  { src: "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=1200&q=80", label: "Safari plains", place: "Kenya" },
-  { src: "https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=crop&w=1200&q=80", label: "London bridges", place: "London, UK" },
-];
-
-const videos: Video[] = [
-  { id: "K4TOrB7at0Y", title: "Aerial Maldives", place: "Maldives", thumb: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=80" },
-  { id: "hlWiI4xVXKY", title: "Streets of Tokyo", place: "Tokyo, Japan", thumb: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80" },
-  { id: "1La4QzGeaaQ", title: "Swiss Alps Journey", place: "Switzerland", thumb: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1200&q=80" },
-  { id: "5ZLtcTZP2js", title: "Dubai from above", place: "Dubai, UAE", thumb: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=80" },
-  { id: "F2rIkY2iPzw", title: "Bali dreamscapes", place: "Bali, Indonesia", thumb: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80" },
-  { id: "6v2L2UGZJAM", title: "Iceland in 4K", place: "Iceland", thumb: "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=1200&q=80" },
-];
+const youtubeId = (url: string) => {
+  const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{6,})/);
+  return m ? m[1] : "";
+};
 
 function GalleryPage() {
   const [tab, setTab] = useState<"photos" | "videos">("photos");
+  const { data: items = [], isLoading } = useGallery();
+
+  const photos: Photo[] = items
+    .filter((it) => it.kind === "image")
+    .flatMap((it) => it.images.map((src) => ({ src, label: it.title, place: it.place })));
+
+  const videos: Video[] = items
+    .filter((it) => it.kind === "video")
+    .flatMap((it) => {
+      const out: Video[] = [];
+      if (it.videoUrl) {
+        const id = youtubeId(it.videoUrl);
+        out.push({ id: id || it.id, title: it.title, place: it.place, thumb: it.images[0] ?? `https://img.youtube.com/vi/${id}/hqdefault.jpg` });
+      }
+      it.videos.forEach((file, i) => {
+        out.push({ id: `${it.id}-f${i}`, title: it.title, place: it.place, thumb: it.images[0] ?? "", file });
+      });
+      return out;
+    });
   const [lightbox, setLightbox] = useState<Photo | null>(null);
   const [playing, setPlaying] = useState<Video | null>(null);
-
+  
   return (
     <div className="min-h-screen bg-background">
       <Header />

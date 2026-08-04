@@ -3,8 +3,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2, Plane, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
-import { login, API_BASE_URL } from "@/lib/api";
-import logoAsset from "@/assets/circuit-logo.png.asset.json";
+import { login, API_BASE_URL } from "./../lib/api";
+// import logo from "./../../src/assets/image/logo_3.png";
 
 export const Route = createFileRoute("/admin/login")({
   ssr: false,
@@ -51,9 +51,9 @@ function AdminLogin() {
           <div className="absolute -top-20 -left-16 h-80 w-80 rounded-full bg-sky-400/40 blur-3xl" />
           <div className="absolute bottom-0 -right-10 h-96 w-96 rounded-full bg-orange-500/40 blur-3xl" />
           {/* logo */}
-          <div className="absolute top-8 left-8 z-10 rounded-2xl bg-white/95 backdrop-blur px-4 py-3">
-            <img src={logoAsset.url} alt="Circuit Travels & Holidays LLC" className="h-10 w-auto" />
-          </div>
+          {/* <div className="absolute top-8 left-8 z-10 rounded-2xl bg-white/95 backdrop-blur px-4 py-3">
+            <img src={logo} alt="Circuit Travels & Holidays LLC" className="h-10 w-auto" />
+          </div> */}
           {/* central plane */}
           <div className="absolute inset-0 grid place-items-center">
             <div className="relative">
@@ -79,9 +79,9 @@ function AdminLogin() {
       <div className="flex items-center justify-center px-6 py-12 sm:px-12">
         <div className="w-full max-w-md">
           {/* mobile logo */}
-          <div className="lg:hidden mb-8 flex justify-center">
-            <img src={logoAsset.url} alt="Circuit Travels" className="h-14 w-auto" />
-          </div>
+          {/* <div className="lg:hidden mb-8 flex justify-center">
+            <img src={logo} alt="Circuit Travels" className="h-14 w-auto" />
+          </div> */}
 
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0b1730]">
             Login to your account
@@ -133,9 +133,9 @@ function AdminLogin() {
                 </button>
               </div>
               <div className="mt-2 flex justify-end">
-                <a href="#" className="text-xs font-semibold text-[#0b3763] hover:underline">
+                {/* <a href="#" className="text-xs font-semibold text-[#0b3763] hover:underline">
                   Forgot password?
-                </a>
+                </a> */}
               </div>
             </div>
 
@@ -148,16 +148,16 @@ function AdminLogin() {
               Login
             </button>
 
-            <div className="flex items-center justify-center gap-2 text-[11px] text-[#6b7280]">
+            {/* <div className="flex items-center justify-center gap-2 text-[11px] text-[#6b7280]">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               <span>
-                Protected by JWT auth · CSRF · HTTPS · rate-limited API
+                Protected by JWT auth · CSRF · HTTPS
               </span>
-            </div>
+            </div> */}
 
-            <p className="text-center text-[11px] text-[#9ca3af] break-all">
+            {/* <p className="text-center text-[11px] text-[#9ca3af] break-all">
               API: <code>{API_BASE_URL}</code>
-            </p>
+            </p> */}
           </form>
         </div>
       </div>

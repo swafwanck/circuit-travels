@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Outlet, createFileRoute, useNavigate, useRouterState, Link } from "@tanstack/react-router";
-import { Plus, Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { Toaster } from "@/components/ui/sonner";
-import { getToken, getAdminUser } from "@/lib/api";
+import { AdminSidebar } from "./../components/admin/AdminSidebar";
+import { useAdminTheme } from "./../components/admin/useAdminTheme";
+import { Toaster } from "./../components/ui/sonner";
+import { getToken, getAdminUser, logout } from "./../lib/api";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -15,7 +16,28 @@ export const Route = createFileRoute("/admin")({
     ],
   }),
   component: AdminLayout,
+  notFoundComponent: AdminNotFound,
 });
+
+function AdminNotFound() {
+  return (
+    <div className="grid min-h-[50vh] place-items-center px-4 text-center">
+      <div>
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">404</p>
+        <h1 className="mt-2 text-xl font-bold sm:text-2xl">Admin page not found</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          This admin section doesn't exist or has moved.
+        </p>
+        <Link
+          to="/admin"
+          className="mt-4 inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        >
+          Back to dashboard
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function AdminLayout() {
   const navigate = useNavigate();
@@ -23,6 +45,8 @@ function AdminLayout() {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  useAdminTheme();
 
   useEffect(() => {
     const check = () => setAuthed(!!getToken());
@@ -43,8 +67,9 @@ function AdminLayout() {
     }
   }, [ready, authed, pathname, navigate]);
 
-  // Close mobile nav on route change
-  useEffect(() => { setMobileNav(false); }, [pathname]);
+  useEffect(() => {
+    setMobileNav(false);
+  }, [pathname]);
 
   if (pathname === "/admin/login") {
     return (
@@ -57,8 +82,8 @@ function AdminLayout() {
 
   if (!ready || !authed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f5fb]">
-        <p className="text-sm text-[#7a7590]">Loading admin…</p>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="text-sm text-muted-foreground">Loading admin…</p>
       </div>
     );
   }
@@ -67,40 +92,55 @@ function AdminLayout() {
   const firstName = (user?.username ?? "Admin").split(/[\s.@]/)[0];
   const cap = firstName.charAt(0).toUpperCase() + firstName.slice(1);
 
-  // Contextual "New" link based on current section
-  const section = pathname.split("/")[2];
-  const newTo = section && section !== "" && !["login"].includes(section)
-    ? `/admin/${section}`
-    : "/admin/packages";
 
   return (
-    <div className="flex min-h-screen w-full bg-[#f6f5fb] text-[#1a1730]">
-      <AdminSidebar mobileOpen={mobileNav} onClose={() => setMobileNav(false)} />
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-[#eceaf5] bg-[#f6f5fb]/90 backdrop-blur px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
-          <button
-            onClick={() => setMobileNav(true)}
-            aria-label="Open menu"
-            className="lg:hidden grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white border border-[#eceaf5]"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
-          <div className="min-w-0">
-            <h2 className="truncate text-sm sm:text-lg font-bold">Welcome back, {cap}!</h2>
-            <p className="hidden sm:block truncate text-xs text-[#7a7590]">
-              Here's what's happening across your travel operations today.
-            </p>
+    // <div className="flex min-h-screen w-full bg-background text-foreground">
+    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
+      <AdminSidebar
+        mobileOpen={mobileNav}
+        onClose={() => setMobileNav(false)}
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed((c) => !c)}
+      />
+      {/* <div className="flex min-w-0 flex-1 flex-col"> */}
+      {/* <div className="flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain"> */}
+      <div className="no-scrollbar flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/90 px-3 py-3 backdrop-blur sm:px-6 sm:py-4 lg:px-8">
+          {/* Left Side */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => setMobileNav(true)}
+              aria-label="Open menu"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-card lg:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold sm:text-lg">
+                Welcome back, {cap}!
+              </h2>
+              <p className="hidden truncate text-xs text-muted-foreground sm:block">
+                Here's what's happening across your travel operations today.
+              </p>
+            </div>
           </div>
-          <Link
-            to={newTo as "/admin/packages"}
-            aria-label="Create new"
-            className="inline-flex items-center gap-2 rounded-full bg-[#7c5cfc] px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-[0_10px_20px_-10px_rgba(124,92,252,0.7)] hover:brightness-110"
+
+          {/* Right Side */}
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              navigate({ to: "/admin/login" });
+            }}
+            aria-label="Log out"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-black hover:text-white"
           >
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Create new</span>
-          </Link>
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
         </header>
-        <main className="flex-1 overflow-x-hidden p-3 sm:p-6 lg:p-8">
+        <main className="flex-1 no-scrollbar overflow-x-hidden p-3 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
@@ -108,4 +148,3 @@ function AdminLayout() {
     </div>
   );
 }
-

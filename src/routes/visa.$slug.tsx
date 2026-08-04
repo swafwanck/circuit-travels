@@ -2,25 +2,16 @@ import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { Check, Clock, CalendarCheck, ShieldCheck, FileText } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
-import { visas } from "./../data/travel";
+import { useVisa } from "./../lib/content";
+import type { UIVisaFull } from "./../lib/content";
 import { useEnquiry } from "./../components/site/EnquiryProvider";
 
 export const Route = createFileRoute("/visa/$slug")({
-  loader: ({ params }) => {
-    const visa = visas.find((v) => v.slug === params.slug);
-    if (!visa) throw notFound();
-    return { visa };
-  },
-  head: ({ loaderData }) => ({
+  head: () => ({
     meta: [
-      { title: `${loaderData?.visa.country} ${loaderData?.visa.type} — Circuit Travels Visa` },
-      { name: "description", content: `Apply for the ${loaderData?.visa.country} ${loaderData?.visa.type}. Processing in ${loaderData?.visa.processing}. End-to-end documentation and embassy support.` },
-      { property: "og:title", content: `${loaderData?.visa.country} ${loaderData?.visa.type}` },
-      { property: "og:description", content: `Processing ${loaderData?.visa.processing} · Validity ${loaderData?.visa.validity} · Fee $${loaderData?.visa.fee}` },
-      { property: "og:image", content: loaderData?.visa.image },
-      { property: "og:url", content: `/visa/${loaderData?.visa.slug}` },
+      { title: "Visa — Circuit Travels" },
+      { name: "description", content: "Explore visa details, pricing and inclusions with Circuit Travels." },
     ],
-    links: [{ rel: "canonical", href: `/visa/${loaderData?.visa.slug}` }],
   }),
   notFoundComponent: () => (<div className="min-h-screen grid place-items-center"><p>Visa not found.</p></div>),
   errorComponent: ({ error }) => (<div className="min-h-screen grid place-items-center"><p>Error: {error.message}</p></div>),
@@ -46,7 +37,19 @@ const DEFAULT_ELIGIBILITY = [
 
 
 function VisaDetail() {
-  const { visa } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { data: visa, isLoading } = useVisa(slug);
+
+  if (isLoading) {
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+  if (!visa) {
+    return <div className="min-h-screen grid place-items-center"><p>Visa not found.</p></div>;
+  }
+  return <VisaDetailView visa={visa} />;
+}
+
+function VisaDetailView({ visa }: { visa: UIVisaFull }) {
   const { open } = useEnquiry();
 
   const process = [
@@ -91,7 +94,7 @@ function VisaDetail() {
               { icon: Clock, label: "Processing", value: visa.processing },
               { icon: CalendarCheck, label: "Validity", value: visa.validity },
               { icon: FileText, label: "Visa type", value: visa.type },
-              { icon: ShieldCheck, label: "Service fee", value: `$${visa.fee}` },
+              { icon: ShieldCheck, label: "Visa amount", value: `$${visa.fee}` },
             ].map((m) => (
               <div key={m.label} className="rounded-2xl bg-secondary p-3 sm:p-4">
                 <m.icon className="h-4 w-4 text-black" />
@@ -148,11 +151,11 @@ function VisaDetail() {
 
         <aside className="lg:sticky lg:top-24 self-start">
           <div className="rounded-3xl bg-card shadow-premium p-5 sm:p-6 border border-border">
-            <p className="text-xs text-black">Service fee</p>
+            {/* <p className="text-xs text-black">Service fee</p> */}
             <p className="font-display text-3xl sm:text-4xl font-bold text-black leading-none">
-              ${visa.fee}<span className="text-sm font-sans font-normal text-black"> /applicant</span>
+              ${visa.fee}<span className="text-sm font-sans font-normal text-black"> / Applicant</span>
             </p>
-            <p className="mt-1 text-[11px] text-black">Embassy / VFS fees billed separately</p>
+            {/* <p className="mt-1 text-[11px] text-black">Embassy / VFS fees billed separately</p> */}
 
             <div className="mt-4 space-y-2 text-xs">
               <div className="flex justify-between"><span className="text-black">Processing</span><span className="font-semibold">{visa.processing}</span></div>

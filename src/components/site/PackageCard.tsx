@@ -52,10 +52,10 @@ export function PackageCard({ pkg, index = 0 }: { pkg: Package; index?: number }
         ) : null}
         <div className="mt-2 flex items-end justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[10px] text-muted-foreground line-through leading-none">${pkg.price}</p>
-            <p className="font-display text-base sm:text-lg font-bold text-ocean-deep leading-tight">
+            {/* <p className="text-[10px] text-muted-foreground line-through leading-none">${pkg.price}</p> */}
+            <p className="font-display text-base sm:text-lg font-bold text-black leading-tight">
               ${pkg.offerPrice}
-              <span className="text-[12px] font-bold font-sans text-muted-foreground"> /Person</span>
+              <span className="text-[12px] font-bold font-sans text-black"> / Person</span>
             </p>
           </div>
           <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1.5 text-[10px] font-semibold text-primary group-hover:bg-red-500 group-hover:text-white transition-all">

@@ -2,52 +2,70 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { useSpotlight, useHomePackages, useHeroSlides } from "./../../lib/content";
 
-const slides = [
-  {
-    image: "https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=1920&q=80",
-    eyebrow: "Island Escapes",
-    title: "Maldives, but softer.",
-    subtitle: "Overwater villas, private sandbanks, silent sunsets — from ₹89,999.",
-    cta: { label: "Explore Maldives", to: "/packages" },
-    accent: "from-sky/60 via-mint/40 to-transparent",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=80",
-    eyebrow: "Alpine Wonders",
-    title: "Switzerland, up close.",
-    subtitle: "Glacier trains, chocolate towns, Matterhorn mornings — 7N curated.",
-    cta: { label: "Alpine Journeys", to: "/packages" },
-    accent: "from-lavender/50 via-sky/40 to-transparent",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=1920&q=80",
-    eyebrow: "Cultural Trails",
-    title: "Japan in cherry season.",
-    subtitle: "Kyoto lanes, Tokyo neon, ryokan nights. Visa on us.",
-    cta: { label: "Japan Escapes", to: "/packages" },
-    accent: "from-coral/40 via-sunset/40 to-transparent",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=80",
-    eyebrow: "Adventure",
-    title: "Iceland aurora trail.",
-    subtitle: "Ice caves, geysers, black beaches, dancing skies.",
-    cta: { label: "Book Iceland", to: "/packages" },
-    accent: "from-mint/50 via-sky/40 to-transparent",
-  },
+type Slide = {
+  image: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  cta: { label: string; to: string };
+  accent: string;
+};
+
+const ACCENTS = [
+  "from-sky/60 via-mint/40 to-transparent",
+  "from-lavender/50 via-sky/40 to-transparent",
+  "from-coral/40 via-sunset/40 to-transparent",
+  "from-mint/50 via-sky/40 to-transparent",
 ];
 
 export function HeroSlider() {
   const [i, setI] = useState(0);
+  const { data: hero = [] } = useHeroSlides();
+  const { data: spotlight = [] } = useSpotlight();
+  const { data: packages = [] } = useHomePackages();
+
+  const slides: Slide[] = hero.length
+    ? hero.map((h, k) => ({
+        image: h.image,
+        eyebrow: h.eyebrow || "Circuit Travels",
+        title: h.title,
+        subtitle: h.summary,
+        cta: { label: h.buttonText || "Explore packages", to: h.buttonLink || "/packages" },
+        accent: ACCENTS[k % ACCENTS.length],
+      }))
+    : spotlight.length
+    ? spotlight.map((sp, k) => ({
+        image: sp.image,
+        eyebrow: sp.name || "Spotlight",
+        title: sp.title,
+        subtitle: sp.summary,
+        cta: { label: sp.buttonText || "Explore packages", to: "/packages" },
+        accent: ACCENTS[k % ACCENTS.length],
+      }))
+    : packages.slice(0, 4).map((p, k) => ({
+        image: p.image,
+        eyebrow: p.destination || "Featured",
+        title: p.name,
+        subtitle: p.overview,
+        cta: { label: "View package", to: "/packages" },
+        accent: ACCENTS[k % ACCENTS.length],
+      }));
+
+
+  const total = slides.length;
   useEffect(() => {
-    const t = setInterval(() => setI((x) => (x + 1) % slides.length), 6000);
+    if (total < 2) return;
+    const t = setInterval(() => setI((x) => (x + 1) % total), 6000);
     return () => clearInterval(t);
-  }, []);
-  const s = slides[i];
+  }, [total]);
+
+  if (total === 0) return null;
+  const s = slides[Math.min(i, total - 1)];
   return (
-    // <div className="relative h-[560px] md:h-[640px] w-full overflow-hidden shadow-premium">
-      <div className="relative h-[70vh] min-h-[520px] md:h-[80vh] md:min-h-[640px] w-full overflow-hidden shadow-premium">
+    <div className="relative h-[70vh] min-h-[520px] md:h-[80vh] md:min-h-[640px] w-full overflow-hidden shadow-premium">
+
       <AnimatePresence mode="sync">
         <motion.div
           key={i}

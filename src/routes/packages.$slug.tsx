@@ -4,25 +4,16 @@ import { Clock, MapPin, Check, X, Calendar, Users, Plane } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
 import { PackageCard } from "./../components/site/PackageCard";
-import { packages } from "./../data/travel";
+import { usePackage, usePackages } from "./../lib/content";
+import type { Package as UIPackage } from "./../data/travel";
 import { useEnquiry } from "./../components/site/EnquiryProvider";
 
 export const Route = createFileRoute("/packages/$slug")({
-  loader: ({ params }) => {
-    const pkg = packages.find((p) => p.slug === params.slug);
-    if (!pkg) throw notFound();
-    return { pkg };
-  },
-  head: ({ loaderData }) => ({
+  head: () => ({
     meta: [
-      { title: `${loaderData?.pkg.name} — Circuit Travels` },
-      { name: "description", content: loaderData?.pkg.overview ?? "" },
-      { property: "og:title", content: loaderData?.pkg.name },
-      { property: "og:description", content: loaderData?.pkg.overview },
-      { property: "og:image", content: loaderData?.pkg.image },
-      { property: "og:url", content: `/packages/${loaderData?.pkg.slug}` },
+      { title: "Package — Circuit Travels" },
+      { name: "description", content: "Explore package details, pricing and inclusions with Circuit Travels." },
     ],
-    links: [{ rel: "canonical", href: `/packages/${loaderData?.pkg.slug}` }],
   }),
   notFoundComponent: () => (
     <div className="min-h-screen grid place-items-center"><p>Package not found.</p></div>
@@ -34,9 +25,22 @@ export const Route = createFileRoute("/packages/$slug")({
 });
 
 function PackageDetail() {
-  const { pkg } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { data: pkg, isLoading } = usePackage(slug);
+
+  if (isLoading) {
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+  if (!pkg) {
+    return <div className="min-h-screen grid place-items-center"><p>Package not found.</p></div>;
+  }
+  return <PackageDetailView pkg={pkg} />;
+}
+
+function PackageDetailView({ pkg }: { pkg: UIPackage }) {
   const [tab, setTab] = useState<"overview" | "highlights" | "inclusions" | "itinerary" | "terms">("overview");
-  const related = packages.filter((p) => p.slug !== pkg.slug).slice(0, 3);
+  const { data: allPackages = [] } = usePackages();
+  const related = allPackages.filter((p) => p.slug !== pkg.slug).slice(0, 3);
   const { open } = useEnquiry();
 
   return (

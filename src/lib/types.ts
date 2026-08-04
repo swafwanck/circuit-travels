@@ -105,6 +105,17 @@ export interface GalleryItem {
   order: number;
 }
 
+export interface Testimonial {
+  id: ID;
+  name: string;
+  location: string;
+  quote: string;
+  rating: number;
+  avatar: string;
+  is_active: boolean;
+  order: number;
+}
+
 export interface Blog {
   id: ID;
   slug: string;

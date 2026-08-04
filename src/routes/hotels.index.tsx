@@ -3,7 +3,7 @@ import { Building2, MapPin } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
 import { SectionHeader } from "./../components/site/Section";
-import { hotels } from "./../data/travel";
+import { useHotels } from "./../lib/content";
 import { CardBadges } from "./../components/site/CardBadges";
 
 
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/hotels/")({
 });
 
 function Hotels() {
+  const { data: hotels = [] } = useHotels();
   return (
     <div className="min-h-screen bg-background">
       <Header />

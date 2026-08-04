@@ -4,6 +4,9 @@ import {
   Plane, ShieldCheck, Sparkles, Headphones, Globe2, ArrowRight,
   Compass, Heart, Building2, Palmtree, MapPin, TrendingUp, Phone,
 } from "lucide-react";
+
+import bghero from "./../assets/image/bg-hero.png";
+
 import { WhatsAppIcon } from "./../components/site/WhatsAppIcon";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
@@ -13,8 +16,7 @@ import { HeroSlider } from "./../components/site/HeroSlider";
 import { GallerySlider } from "./../components/site/GallerySlider";
 import { TestimonialsSlider } from "./../components/site/TestimonialsSlider";
 import { useEnquiry } from "./../components/site/EnquiryProvider";
-import { packages, deals, uaeActivities, hotels, visas } from "./../data/travel";
-import bghero from "./../../src/assets/image/bg-hero.png";
+import { useHomePackages, useHomeDeals, useHomeActivities, useHomeHotels, useHomeVisas, useGallery } from "./../lib/content";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,9 +33,20 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { data: packages = [] } = useHomePackages();
+  const { data: deals = [] } = useHomeDeals();
+  const { data: activities = [] } = useHomeActivities();
+  const { data: hotels = [] } = useHomeHotels();
+  const { data: visas = [] } = useHomeVisas();
+  const { data: galleryItems = [], isLoading: galleryLoading } = useGallery();
+  const galleryTiles = galleryItems
+    .flatMap((g) => g.images.map((src) => ({ src, label: g.place || g.title })))
+    .slice(0, 6);
+
+
   const trending = packages.slice(0, 3);
   const topDeals = deals.slice(0, 4);
-  const topActivities = uaeActivities.slice(0, 4);
+  const topActivities = activities.slice(0, 4);
   const topHotels = hotels.slice(0, 3);
   const topVisas = visas.slice(0, 6);
   const { open } = useEnquiry();
@@ -54,7 +67,7 @@ function Home() {
           <HeroSlider />
         </motion.div>
       </section>
-      
+
 
       {/* GALLERY POSTER SLIDER */}
       < section className="container-page pb-15 sm:pb-24 pt-19" >
@@ -68,12 +81,18 @@ function Home() {
       < section className="container-page pb-10 sm:pb-24 " >
         <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
           <SectionHeader align="left" eyebrow="Packages" title="Curated Journeys for Every Explorer" subtitle="Premium travel experiences crafted for unforgettable memories." />
-          <Link to="/packages" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-red-500 hover:text-primary-foreground transition-colors">
+          <Link to="/packages" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white transition-colors">
             Packages <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {trending.map((p, i) => <PackageCard key={p.slug} pkg={p} index={i} />)}
+        </div>
+
+        <div className="mt-6 flex md:hidden justify-center">
+          <Link to="/packages" className="inline-flex items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
+            Packages <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section >
 
@@ -276,7 +295,7 @@ function Home() {
               <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl font-bold">Flash offers, fresh drops.</h2>
               <p className="mt-2 text-sm sm:text-base text-white/85 max-w-md">Save up to 40% on hand-picked packages, hotels, visas & activities — refreshed every Monday.</p>
             </div>
-            <Link to="/deals" className="rounded-full bg-white text-ocean-deep px-5 sm:px-6 py-3 text-sm font-semibold shadow-premium hover:scale-105 transition-transform whitespace-nowrap">All deals →</Link>
+            <Link to="/deals" className="rounded-[14px] bg-white text-black px-5 sm:px-6 py-3 text-sm font-bold shadow-premium hover:scale-105 transition-transform whitespace-nowrap">Deals →</Link>
           </div>
           <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {topDeals.map((d) => (
@@ -290,20 +309,21 @@ function Home() {
                   <p className="mt-1 font-display text-sm sm:text-base font-bold leading-tight line-clamp-2">{d.title}</p>
                   <div className="mt-2 flex items-baseline gap-2">
                     <span className="font-display text-lg sm:text-xl font-bold">${d.offerPrice}</span>
-                    <span className="text-[11px] line-through opacity-60">${d.price}</span>
+                    <span className="text-[12px] font-base line-through">${d.price}</span>
                   </div>
                 </div>
               </Link>
             ))}
           </div>
         </div>
+      
       </section >
 
       {/* UAE ACTIVITIES */}
       < section className="container-page pb-16 sm:pb-24" >
         <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
           <SectionHeader align="left" eyebrow="Activities in UAE" title={<>Do more than <span className=" text-gradient-sunset">sightsee</span></>} subtitle="Desert safaris, Burj Khalifa, yacht cruises & more." />
-          <Link to="/activities-uae" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-red-500 hover:text-primary-foreground">
+          <Link to="/activities-uae" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
             Activities <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -325,8 +345,8 @@ function Home() {
                 </p>
                 <div className="flex items-end justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] text-muted-foreground line-through">${a.price}</p>
-                    <p className="font-display text-lg sm:text-xl font-bold text-ocean-deep leading-none">${a.offerPrice}</p>
+                    <p className="text-[12px] text-black line-through">${a.price}</p>
+                    <p className="font-display text-lg sm:text-xl font-bold text-black leading-none">${a.offerPrice}</p>
                   </div>
                   <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-[11px] font-semibold text-primary group-hover:bg-red-500 group-hover:text-white transition-all">View →</span>
                 </div>
@@ -334,13 +354,18 @@ function Home() {
             </Link>
           ))}
         </div>
+        <div className="mt-6 flex md:hidden justify-center">
+          <Link to="/activities-uae" className="inline-flex items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
+            Activities <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </section >
 
       {/* VISA SECTION — clean redesigned cards */}
       < section className="container-page pb-16 sm:pb-24" >
         <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
           <SectionHeader align="left" eyebrow="Worldwide Visas" title={<>Visas made <span className="text-gradient-sunset">effortless</span></>} subtitle="60+ countries · Document checklist · Real-time status updates." />
-          <Link to="/visa" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-red-500 hover:text-primary-foreground">
+          <Link to="/visa" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
             Visas <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -367,7 +392,7 @@ function Home() {
                 </div>
                 <div className="mt-2 flex items-end justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[9px] text-muted-foreground leading-none">starts from</p>
+                    {/* <p className="text-[9px] text-muted-foreground leading-none">starts from</p> */}
                     <p className="font-display text-base sm:text-lg font-bold text-ocean-deep leading-tight">${v.fee}</p>
                   </div>
                   <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-500 text-white px-2.5 py-1 text-[10px] font-bold group-hover:scale-105 transition-transform">
@@ -384,14 +409,18 @@ function Home() {
             </Link>
           ))}
         </div>
-
+        <div className="mt-6 flex md:hidden justify-center">
+          <Link to="/visa" className="inline-flex items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
+            Visa <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </section >
 
       {/* HOTELS */}
       < section className="container-page pb-16 sm:pb-24" >
         <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
           <SectionHeader align="left" eyebrow="Stays" title={<>Iconic <span className="text-gradient-sunset">hotels</span> worldwide</>} subtitle="Handpicked stays from luxury icons to boutique gems." />
-          <Link to="/hotels" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-red-500 hover:text-primary-foreground">
+          <Link to="/hotels" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
             Hotels <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -418,8 +447,8 @@ function Home() {
                 </div> */}
                 <div className="flex items-end justify-between gap-2 pt-1">
                   <div>
-                    <p className="text-[10px] text-muted-foreground">from</p>
-                    <p className="font-display text-lg sm:text-xl font-bold text-ocean-deep leading-none">${h.pricePerNight}<span className="text-[11px] font-sans font-normal text-muted-foreground">/night</span></p>
+                    {/* <p className="text-[10px] text-muted-foreground">from</p> */}
+                    <p className="font-display text-lg sm:text-xl font-bold text-black leading-none">${h.pricePerNight}<span className="text-[13px] font-sans font-bold text-black">/ night</span></p>
                   </div>
                   <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-[11px] font-semibold text-primary group-hover:bg-red-500 group-hover:text-white transition-all">View →</span>
                 </div>
@@ -427,44 +456,62 @@ function Home() {
             </Link>
           ))}
         </div>
+        <div className="mt-6 flex md:hidden justify-center">
+          <Link to="/hotels" className="inline-flex items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
+            Hotels <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
 
       </section >
 
 
 
 
+
+      {/* <section className="container-page pb-16 sm:pb-24">
+        <div className="mb-6 sm:mb-10">
+          <SectionHeader align="left" eyebrow="Gallery" title={<>Travel <span className="text-gradient-sunset">postcards</span> in motion</>} subtitle="A rotating showcase of the destinations we love — tap through the reel." />
+        </div>
+        <GallerySlider />
+      </section> */}
 
       {/* GALLERY PREVIEW */}
-      < section className="container-page pb-16 sm:pb-24" >
+      <section className="container-page pb-16 sm:pb-24">
 
         <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
-          <SectionHeader align="left" eyebrow="Gallery" title={<>Moments from the <span className="text-gradient-sunset">road</span></>} subtitle="A visual diary of the places we send our travellers." />
-          <Link to="/gallery" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-red-500 hover:text-primary-foreground">
+          <SectionHeader align="left" eyebrow="Gallery" title={<>Moments from the <span className=" text-gradient-sunset">road</span></>} subtitle="A visual diary of the places we send our travellers." />
+          <Link to="/gallery" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
             Gallery <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            { src: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80", label: "Paris", cls: "row-span-2 aspect-[3/4] md:aspect-auto md:h-full" },
-            { src: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=800&q=80", label: "Maldives", cls: "aspect-square" },
-            { src: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=800&q=80", label: "Marrakech", cls: "aspect-square" },
-            { src: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80", label: "Swiss Alps", cls: "aspect-square" },
-            { src: "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=800&q=80", label: "Tokyo", cls: "aspect-square" },
-            { src: "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?auto=format&fit=crop&w=800&q=80", label: "Bali", cls: "col-span-2 aspect-[16/9]" },
-          ].map((g) => (
-            <Link key={g.label} to="/gallery" className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl shadow-glass ${g.cls}`}>
-              <img src={g.src} alt={g.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep/80 via-transparent to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
-              <span className="absolute bottom-3 left-3 text-white font-display text-sm sm:text-base font-bold">{g.label}</span>
-            </Link>
-          ))}
-        </div>
+        {galleryLoading ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="aspect-square animate-pulse rounded-2xl bg-muted sm:rounded-3xl" />
+            ))}
+          </div>
+        ) : galleryTiles.length ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            {galleryTiles.map((g, i) => (
+              <Link key={`${g.label}-${i}`} to="/gallery" className="group relative aspect-square overflow-hidden rounded-2xl sm:rounded-3xl shadow-glass">
+                <img src={g.src} alt={g.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep/80 via-transparent to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
+                <span className="absolute bottom-3 left-3 text-white font-display text-sm sm:text-base font-bold">{g.label}</span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-[10px]  p-8 text-center text-base text-black">
+            No Photos
+          </p>
+        )}
+
         <div className="mt-6 flex md:hidden justify-center">
-          <Link to="/gallery" className="inline-flex items-center gap-1 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-primary">
+          <Link to="/gallery" className="inline-flex items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
             Gallery <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-      </section >
+      </section>
 
 
 

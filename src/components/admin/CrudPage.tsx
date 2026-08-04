@@ -1,23 +1,15 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 
-import { api, listAll } from "./../../lib/api";
+import { api, listAll } from "@/lib/api";
 import type { Resource, ResourceField } from "./resources";
+import type { Row } from "./fields";
 import { Button } from "./../../components/ui/button";
 import { Input } from "./../../components/ui/input";
-import { Textarea } from "./../../components/ui/textarea";
-import { Switch } from "./../../components/ui/switch";
-import { Label } from "./../../components/ui/label";
 import { Badge } from "./../../components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./../../components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,42 +29,22 @@ import {
   TableRow,
 } from "./../../components/ui/table";
 
-type Row = Record<string, unknown> & { id?: number | string };
-
-function fieldInitial(field: ResourceField): unknown {
-  if (field.type === "boolean") return false;
-  if (field.type === "number") return "";
-  return "";
-}
-
-function buildInitialForm(fields: ResourceField[]): Row {
-  const obj: Row = {};
-  for (const f of fields) obj[f.name] = fieldInitial(f);
-  return obj;
-}
-
-function normalizeSubmission(row: Row, fields: ResourceField[]): Row {
-  const out: Row = {};
-  for (const f of fields) {
-    const v = row[f.name];
-    if (f.type === "number") {
-      if (v === "" || v === null || v === undefined) continue;
-      const n = typeof v === "number" ? v : Number(v);
-      if (!Number.isNaN(n)) out[f.name] = n;
-    } else {
-      out[f.name] = v;
-    }
-  }
-  return out;
-}
-
-export function CrudPage({ resource }: { resource: Resource }) {
+export function CrudPage({
+  resource,
+  title,
+  subtitle,
+  filter,
+  readOnly = false,
+}: {
+  resource: Resource;
+  title?: string;
+  subtitle?: string;
+  filter?: (row: Row) => boolean;
+  readOnly?: boolean;
+}) {
   const qc = useQueryClient();
   const idKey = resource.identifier ?? "id";
   const [search, setSearch] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<Row | null>(null);
-  const [form, setForm] = useState<Row>(buildInitialForm(resource.fields));
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
 
   const queryKey = ["admin", resource.key];
@@ -80,28 +52,6 @@ export function CrudPage({ resource }: { resource: Resource }) {
     queryKey,
     queryFn: () => listAll<Row>(resource.path),
     retry: false,
-  });
-
-  useEffect(() => {
-    if (editing) setForm({ ...buildInitialForm(resource.fields), ...editing });
-    else setForm(buildInitialForm(resource.fields));
-  }, [editing, resource]);
-
-  const saveMutation = useMutation({
-    mutationFn: async (payload: Row) => {
-      const body = normalizeSubmission(payload, resource.fields);
-      if (editing && editing[idKey] != null) {
-        return api.patch<Row>(`${resource.path}${editing[idKey]}/`, body);
-      }
-      return api.post<Row>(resource.path, body);
-    },
-    onSuccess: () => {
-      toast.success(editing ? "Updated" : "Created");
-      qc.invalidateQueries({ queryKey });
-      setDialogOpen(false);
-      setEditing(null);
-    },
-    onError: (err: Error) => toast.error(err.message || "Save failed"),
   });
 
   const deleteMutation = useMutation({
@@ -116,36 +66,49 @@ export function CrudPage({ resource }: { resource: Resource }) {
     onError: (err: Error) => toast.error(err.message || "Delete failed"),
   });
 
-  const listFields = resource.fields.filter((f) => f.listVisible);
-  const rows = (data ?? []).filter((r) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return Object.values(r).some(
-      (v) => v != null && String(v).toLowerCase().includes(q),
-    );
-  });
+  const listFields = resource.fields.filter((f) => f.listVisible).slice(0, 6);
+  const rows = (data ?? [])
+    .filter((r) => (filter ? filter(r) : true))
+    .filter((r) => {
+      if (!search) return true;
+      const q = search.toLowerCase();
+      return Object.values(r).some((v) => v != null && String(v).toLowerCase().includes(q));
+    });
 
-  function openCreate() {
-    setEditing(null);
-    setDialogOpen(true);
-  }
-  function openEdit(row: Row) {
-    setEditing(row);
-    setDialogOpen(true);
+  function cellValue(row: Row, f: ResourceField) {
+    const v = row[f.name];
+    if (f.type === "boolean") {
+      return <Badge variant={v ? "default" : "secondary"}>{v ? "Yes" : "No"}</Badge>;
+    }
+    if (Array.isArray(v)) {
+      return <span className="text-sm text-muted-foreground">{v.length} item(s)</span>;
+    }
+    if (f.type === "image" && typeof v === "string" && v) {
+      return <img src={v} alt="" className="h-10 w-14 rounded-md object-cover" />;
+    }
+    return (
+      <span className="line-clamp-2 text-sm">{v == null || v === "" ? "—" : String(v)}</span>
+    );
   }
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#eceaf5] p-4 sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:rounded-3xl sm:p-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#7a7590]">Manage</p>
-            <h1 className="truncate text-lg sm:text-2xl font-bold text-[#1a1730]">{resource.label}</h1>
-            <p className="mt-1 truncate text-[11px] sm:text-xs text-[#7a7590]">
-              Connected to{" "}
-              <code className="rounded bg-[#f4f2fb] px-1.5 py-0.5 text-[10px] sm:text-[11px] text-[#7c5cfc]">
-                {resource.path}
-              </code>
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground sm:text-xs">
+              Manage
+            </p>
+            <h1 className="truncate text-lg font-bold sm:text-2xl">{title ?? resource.label}</h1>
+            <p className="mt-1 truncate text-[11px] text-muted-foreground sm:text-xs">
+              {subtitle ?? (
+                <>
+                  Connected to{" "}
+                  <code className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-primary sm:text-[11px]">
+                    {resource.path}
+                  </code>
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -153,22 +116,27 @@ export function CrudPage({ resource }: { resource: Resource }) {
               placeholder="Search…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="min-w-0 flex-1 sm:flex-none sm:w-48 rounded-full border-[#eceaf5] bg-[#faf9fe]"
+              className="min-w-0 flex-1 rounded-full sm:w-48 sm:flex-none"
             />
             <Button
               variant="outline"
               size="icon"
               onClick={() => refetch()}
-              className="shrink-0 rounded-full border-[#eceaf5]"
+              className="shrink-0 rounded-full"
+              aria-label="Refresh"
             >
               <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
             </Button>
-            <Button
-              onClick={openCreate}
-              className="shrink-0 rounded-full bg-[#7c5cfc] hover:bg-[#6a49f0] shadow-[0_10px_20px_-10px_rgba(124,92,252,0.7)]"
-            >
-              <Plus className="mr-1 h-4 w-4" /> New
-            </Button>
+            {readOnly ? null : (
+              <Button asChild className="shrink-0 rounded-full">
+                <Link
+                  to="/admin/$resource/new"
+                  params={{ resource: resource.key }}
+                >
+                  <Plus className="mr-1 h-4 w-4" /> New
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -178,24 +146,74 @@ export function CrudPage({ resource }: { resource: Resource }) {
           <p className="font-medium text-destructive">Failed to load</p>
           <p className="break-words text-muted-foreground">{(error as Error).message}</p>
           <p className="mt-2 text-xs text-muted-foreground">
-            Check that your Django API is running and that{" "}
-            <code>VITE_API_URL</code> points to it.
+            Check that your Django API is running and that <code>VITE_API_URL</code> points to it.
           </p>
         </div>
       ) : null}
 
-      <div className="rounded-2xl sm:rounded-3xl border border-[#eceaf5] bg-white overflow-x-auto">
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {isLoading ? (
+          <div className="grid place-items-center rounded-2xl border border-border bg-card p-8">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : rows.length === 0 ? (
+          <p className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+            No records.
+          </p>
+        ) : (
+          rows.map((row) => (
+            <div
+              key={String(row[idKey])}
+              className="rounded-2xl border border-border bg-card p-4"
+            >
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                <div className="min-w-0 space-y-1">
+                  {listFields.map((f) => (
+                    <div key={f.name} className="flex min-w-0 gap-2 text-sm">
+                      <span className="shrink-0 text-xs text-muted-foreground">{f.label}:</span>
+                      <span className="min-w-0 break-words">{cellValue(row, f)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  {readOnly ? null : (
+                    <Button asChild variant="ghost" size="icon" aria-label="Edit">
+                      <Link
+                        to="/admin/$resource/$id/edit"
+                        params={{ resource: resource.key, id: String(row[idKey]) }}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Delete"
+                    onClick={() => setConfirmDelete(row)}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
 
-
-
+      {/* Desktop table */}
+      <div className="hidden overflow-x-auto rounded-3xl border border-border bg-card md:block">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="w-16">ID</TableHead>
               {listFields.map((f) => (
-                <TableHead key={f.name}>{f.label}</TableHead>
+                <TableHead key={f.name} className="whitespace-nowrap">
+                  {f.label}
+                </TableHead>
               ))}
-              <TableHead className="w-32 text-right">Actions</TableHead>
+              <TableHead className="w-28 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -216,34 +234,30 @@ export function CrudPage({ resource }: { resource: Resource }) {
               </TableRow>
             ) : (
               rows.map((row) => (
-                <TableRow key={String(row[idKey] ?? Math.random())}>
+                <TableRow key={String(row[idKey])}>
                   <TableCell className="text-xs text-muted-foreground">
                     {String(row[idKey] ?? "—")}
                   </TableCell>
                   {listFields.map((f) => (
-                    <TableCell key={f.name}>
-                      {f.type === "boolean" ? (
-                        <Badge variant={row[f.name] ? "default" : "secondary"}>
-                          {row[f.name] ? "Yes" : "No"}
-                        </Badge>
-                      ) : (
-                        <span className="line-clamp-2 text-sm">
-                          {row[f.name] == null ? "—" : String(row[f.name])}
-                        </span>
-                      )}
+                    <TableCell key={f.name} className="max-w-[220px]">
+                      {cellValue(row, f)}
                     </TableCell>
                   ))}
                   <TableCell className="text-right">
+                    {readOnly ? null : (
+                      <Button asChild variant="ghost" size="icon" aria-label="Edit">
+                        <Link
+                          to="/admin/$resource/$id/edit"
+                          params={{ resource: resource.key, id: String(row[idKey]) }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => openEdit(row)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
+                      aria-label="Delete"
                       onClick={() => setConfirmDelete(row)}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
@@ -256,102 +270,11 @@ export function CrudPage({ resource }: { resource: Resource }) {
         </Table>
       </div>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {editing ? `Edit ${resource.label}` : `New ${resource.label}`}
-            </DialogTitle>
-          </DialogHeader>
-          <form
-            className="grid gap-4 sm:grid-cols-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveMutation.mutate(form);
-            }}
-          >
-            {resource.fields.map((f) => (
-              <div
-                key={f.name}
-                className={f.type === "textarea" ? "sm:col-span-2" : ""}
-              >
-                <Label htmlFor={f.name} className="mb-1 block">
-                  {f.label}
-                  {f.required ? <span className="text-destructive"> *</span> : null}
-                </Label>
-                {f.type === "textarea" ? (
-                  <Textarea
-                    id={f.name}
-                    value={String(form[f.name] ?? "")}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, [f.name]: e.target.value }))
-                    }
-                    required={f.required}
-                    rows={4}
-                  />
-                ) : f.type === "boolean" ? (
-                  <div className="flex h-10 items-center">
-                    <Switch
-                      id={f.name}
-                      checked={Boolean(form[f.name])}
-                      onCheckedChange={(v) =>
-                        setForm((p) => ({ ...p, [f.name]: v }))
-                      }
-                    />
-                  </div>
-                ) : (
-                  <Input
-                    id={f.name}
-                    type={
-                      f.type === "number"
-                        ? "number"
-                        : f.type === "email"
-                          ? "email"
-                          : f.type === "url"
-                            ? "url"
-                            : f.type === "date"
-                              ? "date"
-                              : "text"
-                    }
-                    value={String(form[f.name] ?? "")}
-                    placeholder={f.placeholder}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, [f.name]: e.target.value }))
-                    }
-                    required={f.required}
-                  />
-                )}
-              </div>
-            ))}
-            <DialogFooter className="sm:col-span-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setDialogOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={saveMutation.isPending}>
-                {saveMutation.isPending && (
-                  <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-                )}
-                {editing ? "Save changes" : "Create"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <AlertDialog
-        open={!!confirmDelete}
-        onOpenChange={(o) => !o && setConfirmDelete(null)}
-      >
+      <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this record?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

@@ -3,25 +3,16 @@ import { useState } from "react";
 import { Check, Flame, Clock, MapPin, Shield, Info } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
-import { deals } from "./../data/travel";
+import { useDeal } from "./../lib/content";
+import type { UIDealFull } from "./../lib/content";
 import { useEnquiry } from "./../components/site/EnquiryProvider";
 
 export const Route = createFileRoute("/deals/$slug")({
-  loader: ({ params }) => {
-    const deal = deals.find((d) => d.slug === params.slug);
-    if (!deal) throw notFound();
-    return { deal };
-  },
-  head: ({ loaderData }) => ({
+  head: () => ({
     meta: [
-      { title: `${loaderData?.deal.title} — Circuit Travels Deals` },
-      { name: "description", content: loaderData?.deal.summary ?? "" },
-      { property: "og:title", content: loaderData?.deal.title },
-      { property: "og:description", content: loaderData?.deal.summary },
-      { property: "og:image", content: loaderData?.deal.image },
-      { property: "og:url", content: `/deals/${loaderData?.deal.slug}` },
+      { title: "Deal — Circuit Travels" },
+      { name: "description", content: "Explore deal details, pricing and inclusions with Circuit Travels." },
     ],
-    links: [{ rel: "canonical", href: `/deals/${loaderData?.deal.slug}` }],
   }),
   notFoundComponent: () => (
     <div className="min-h-screen grid place-items-center"><p>Deal not found.</p></div>
@@ -32,8 +23,22 @@ export const Route = createFileRoute("/deals/$slug")({
   component: DealDetail,
 });
 
+
+
 function DealDetail() {
-  const { deal } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { data: deal, isLoading } = useDeal(slug);
+
+  if (isLoading) {
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+  if (!deal) {
+    return <div className="min-h-screen grid place-items-center"><p>Deal not found.</p></div>;
+  }
+  return <DealDetailView deal={deal} />;
+}
+
+function DealDetailView({ deal }: { deal: UIDealFull }) {
   const { open } = useEnquiry();
 
   // Category-specific tabs (visa deals mirror visa page, package/hotel/activity deals mirror packages page)
@@ -44,14 +49,14 @@ function DealDetail() {
   const tabs = isVisa
     ? (["overview", "documents", "eligibility", "process", "terms"] as const)
     : isHotel
-      ? (["overview", "inclusions", "policies", "terms"] as const)
-      : isActivity
-        ? (["overview", "packages", "highlights", "meeting", "terms"] as const)
-        : (["overview", "inclusions", "itinerary", "terms"] as const);
+    ? (["overview", "inclusions", "policies", "terms"] as const)
+    : isActivity
+    ? (["overview", "packages", "highlights", "meeting", "terms"] as const)
+    : (["overview", "inclusions", "itinerary", "terms"] as const);
 
   type Tab = (typeof tabs)[number];
   const [tab, setTab] = useState<Tab>(tabs[0]);
-
+  
 
   const cta = isVisa ? "Apply now" : isHotel ? "Book this hotel" : isActivity ? "Book activity" : "Grab this deal";
 
@@ -106,8 +111,8 @@ function DealDetail() {
                   key={t}
                   onClick={() => setTab(t)}
                   className={`px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold capitalize whitespace-nowrap rounded-xl transition-all duration-300 ${tab === t
-                      ? "bg-sunset text-white shadow-glow scale-[1.04]"
-                      : "text-black hover:text-black hover:bg-white"
+                    ? "bg-sunset text-white shadow-glow scale-[1.04]"
+                    : "text-black hover:text-black hover:bg-white"
                     }`}
                 >
                   {t === "terms" ? "Terms & Conditions" : t === "packages" ? "Select package" : t}
@@ -275,31 +280,69 @@ function DealDetail() {
         </div>
 
         {/* Sticky booking sidebar — mirrors package detail */}
+        {/* Sticky booking sidebar — mirrors package detail */}
         <aside className="lg:sticky lg:top-24 self-start">
           <div className="rounded-3xl bg-card shadow-premium p-5 sm:p-6 border border-border">
             <div className="flex items-end gap-2">
-              <p className="font-display text-3xl sm:text-4xl font-bold text-black">${deal.offerPrice}</p>
-              <p className="text-sm text-black line-through mb-1">${deal.price}</p>
+              <p className="font-display text-3xl sm:text-4xl font-bold text-black">
+                ${deal.offerPrice}
+              </p>
+              <p className="text-sm text-black line-through mb-1">
+                ${deal.price}
+              </p>
             </div>
-            <p className="text-xs text-coral font-semibold">Save {deal.discount} </p>
+
+            <p className="text-xs text-coral font-semibold">
+              Save {deal.discount}
+            </p>
 
             <div className="mt-5 space-y-2.5">
+
+              {/* Hide Booking button for Visa Deals */}
+              {!isVisa && (
+                <button
+                  onClick={() =>
+                    open({
+                      variant: "booking",
+                      title: cta,
+                      subject: deal.title,
+                      amount: deal.offerPrice,
+                      currency: "USD",
+                      itemType: "deal",
+                      itemId: deal.slug,
+                    })
+                  }
+                  className="w-full rounded-2xl bg-sunset-gradient py-3.5 font-semibold text-white shadow-glow hover:scale-[1.02] transition-transform"
+                >
+                  {cta}
+                </button>
+              )}
+
+              {/* Enquiry button - shown for all deals including Visa */}
               <button
-                onClick={() => open({ variant: "booking", title: cta, subject: deal.title, amount: deal.offerPrice, currency: "USD", itemType: "deal", itemId: deal.slug })}
-                className="w-full rounded-2xl bg-sunset-gradient py-3.5 font-semibold text-white shadow-glow hover:scale-[1.02] transition-transform"
-              >
-                {cta}
-              </button>
-              <button
-                onClick={() => open({ title: `Enquire: ${deal.title}`, subject: deal.title })}
+                onClick={() =>
+                  open({
+                    title: `Enquire: ${deal.title}`,
+                    subject: deal.title,
+                  })
+                }
                 className="w-full rounded-2xl bg-secondary py-3 text-sm font-semibold text-black hover:bg-black hover:text-white transition"
               >
                 Send an enquiry
               </button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground text-center">Response Within 24 Hours·</p>
+
+            <p className="mt-4 text-xs text-muted-foreground text-center">
+              Response Within 24 Hours
+            </p>
           </div>
-          <Link to="/deals" className="mt-4 block text-center text-sm text-black font-semibold hover:text-sunset">← All deals</Link>
+
+          <Link
+            to="/deals"
+            className="mt-4 block text-center text-sm text-black font-semibold hover:text-sunset"
+          >
+            ← All deals
+          </Link>
         </aside>
       </section>
 

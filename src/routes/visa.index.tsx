@@ -3,7 +3,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
 import { SectionHeader } from "./../components/site/Section";
-import { visas } from "./../data/travel";
+import { useVisas } from "./../lib/content";
 import { useEnquiry } from "./../components/site/EnquiryProvider";
 import { CardBadges } from "./../components/site/CardBadges";
 
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/visa/")({
 
 function VisaPage() {
   const { open } = useEnquiry();
+  const { data: visas = [] } = useVisas();
 
   return (
     <div className="min-h-screen bg-background">
@@ -100,7 +101,7 @@ function VisaPage() {
 
       <section className="container-page pb-16 sm:pb-24">
         <div className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-sunset-gradient p-6 sm:p-10 text-white text-center">
-          <ShieldCheck className="h-8 w-8 mx-auto text-sunset" />
+          <ShieldCheck className="h-8 w-8 mx-auto text-black" />
           <h2 className="mt-3 font-display text-2xl sm:text-4xl font-bold">Not sure which visa you need?</h2>
           <p className="mt-2 text-sm sm:text-base text-black max-w-lg mx-auto">Send us your itinerary — we'll tell you exactly what to apply for.</p>
           <button

@@ -4,8 +4,9 @@ import { Flame, ArrowRight } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
 import { SectionHeader } from "./../components/site/Section";
-import { deals, type Deal } from "@/data/travel";
-import { CardBadges, computeSavePct } from "@/components/site/CardBadges";
+import { type Deal } from "./../data/travel";
+import { useDeals } from "./../lib/content";
+import { CardBadges, computeSavePct } from "./../components/site/CardBadges";
 
 
 export const Route = createFileRoute("/deals/")({
@@ -21,12 +22,12 @@ export const Route = createFileRoute("/deals/")({
   component: Deals,
 });
 
-const cats = ["All", "Package", "Visa", "Activity"] as const;
+const cats = ["All", "Package", "Visa", "Hotel", "Activity"] as const;
 
 function Deals() {
   const [cat, setCat] = useState<(typeof cats)[number]>("All");
+  const { data: deals = [] } = useDeals();
   const list: Deal[] = cat === "All" ? deals : deals.filter((d) => d.category === cat);
-
   return (
     <div className="min-h-screen bg-background">
       <Header />

@@ -1,27 +1,22 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Quote } from "lucide-react";
-
-const testimonials = [
-  { text: "Absolutely flawless. From the seaplane welcome to the surprise sandbank dinner — every detail was thought through.", trip: "Maldives Honeymoon" },
-  { text: "Best train trip of my life. The Glacier Express in first class is worth every cent.", trip: "Swiss Alps Grand Tour" },
-  { text: "Got approved in 8 days with zero stress. Documentation team is gold.", trip: "Schengen Visa" },
-  { text: "The Burj Khalifa evening and desert safari back-to-back was perfectly timed. Loved the team.", trip: "Dubai Activities" },
-  { text: "Bali on autopilot — every transfer, every check-in, seamless. We just showed up and enjoyed.", trip: "Bali Island Escape" },
-  { text: "The visa process was smooth, and the itinerary was thoughtfully paced with just the right mix of adventure and rest.", trip: "Iceland Aurora Trail" },
-  { text: "Every hotel felt handpicked for us. The concierge follow-ups mid-trip were the cherry on top.", trip: "Japan Cherry Blossom" },
-];
+import { useTestimonials } from "./../../lib/content";
 
 const SLIDE_MS = 4200;
 
 export function TestimonialsSlider() {
   const [i, setI] = useState(0);
+  const { data: testimonials = [] } = useTestimonials();
   const total = testimonials.length;
 
   useEffect(() => {
+    if (total === 0) return;
     const t = setInterval(() => setI((x) => (x + 1) % total), SLIDE_MS);
     return () => clearInterval(t);
   }, [total]);
+
+  if (total === 0) return null;
 
   const visible = [0, 1, 2].map((offset) => testimonials[(i + offset) % total]);
 
@@ -45,11 +40,11 @@ export function TestimonialsSlider() {
                   <Quote className="h-5 w-5" />
                 </div>
                 <p className="mt-4 text-[15px] sm:text-base text-foreground/85 italic leading-relaxed line-clamp-6">
-                  "{t.text}"
+                  "{t.description}"
                 </p>
                 <div className="mt-6 pt-4 border-t border-border">
                   <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-ocean-deep/70">
-                    {t.trip}
+                    {t.title}
                   </p>
                 </div>
               </div>

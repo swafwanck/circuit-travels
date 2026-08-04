@@ -9,163 +9,430 @@ import {
   ClipboardList,
   MessageSquare,
   MapPin,
-  TrendingUp,
+  Images,
+  CreditCard,
   ArrowUpRight,
-  Activity,
+  Plus,
+  Link2,
 } from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
-import { listAll } from "@/lib/api";
-import { RESOURCES } from "@/components/admin/resources";
+import { listAll } from "./../lib/api";
+import { RESOURCES } from "./../components/admin/resources";
 
 export const Route = createFileRoute("/admin/")({
   ssr: false,
   component: AdminDashboard,
 });
 
-type StatCard = {
-  key: string;
-  label: string;
-  icon: typeof Package;
-  to: "/admin/packages" | "/admin/deals" | "/admin/visas" | "/admin/hotels" | "/admin/activities" | "/admin/destinations" | "/admin/bookings" | "/admin/enquiries";
-  accent: string; // background chip color
-  bars: number[]; // sparkline values 0..1
-};
+type Row = Record<string, unknown>;
 
-const cards: StatCard[] = [
-  { key: "bookings", label: "This month bookings", icon: ClipboardList, to: "/admin/bookings", accent: "#7c5cfc", bars: [0.4, 0.5, 0.35, 0.7, 0.55, 0.8, 0.9] },
-  { key: "enquiries", label: "New enquiries", icon: MessageSquare, to: "/admin/enquiries", accent: "#ffb648", bars: [0.6, 0.4, 0.7, 0.5, 0.8, 0.6, 0.75] },
-  { key: "packages", label: "Live packages", icon: Package, to: "/admin/packages", accent: "#1a1730", bars: [0.3, 0.5, 0.6, 0.55, 0.7, 0.85, 0.9] },
-];
-
-const gridCards: StatCard[] = [
-  { key: "deals", label: "Deals", icon: Tag, to: "/admin/deals", accent: "#f472b6", bars: [] },
-  { key: "visas", label: "Visas", icon: Plane, to: "/admin/visas", accent: "#38bdf8", bars: [] },
-  { key: "hotels", label: "Hotels", icon: Hotel, to: "/admin/hotels", accent: "#34d399", bars: [] },
-  { key: "activities", label: "Activities", icon: Ticket, to: "/admin/activities", accent: "#fb923c", bars: [] },
-  { key: "destinations", label: "Destinations", icon: MapPin, to: "/admin/destinations", accent: "#a78bfa", bars: [] },
-];
-
-function useCount(key: string) {
+function useRows(key: string) {
   const res = RESOURCES[key];
   return useQuery({
-    queryKey: ["admin", key, "count"],
-    queryFn: () => listAll<Record<string, unknown>>(res.path),
+    queryKey: ["admin", key, "rows"],
+    queryFn: () => listAll<Row>(res.path),
     retry: false,
+    staleTime: 60_000,
   });
 }
 
-function CountText({ resourceKey }: { resourceKey: string }) {
-  const { data, isLoading, error } = useCount(resourceKey);
-  if (isLoading) return <span className="text-[#7a7590]">…</span>;
-  if (error) return <span className="text-xs text-red-500">offline</span>;
-  return <>{data?.length ?? 0}</>;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function monthlySeries(rows: Row[], field = "created_at") {
+  const now = new Date();
+  const buckets = Array.from({ length: 6 }, (_, k) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - k), 1);
+    return { key: `${d.getFullYear()}-${d.getMonth()}`, label: MONTHS[d.getMonth()], value: 0 };
+  });
+  for (const r of rows) {
+    const raw = r[field] ?? r["created"] ?? r["date"];
+    if (typeof raw !== "string") continue;
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) continue;
+    const hit = buckets.find((b) => b.key === `${d.getFullYear()}-${d.getMonth()}`);
+    if (hit) hit.value += 1;
+  }
+  return buckets;
 }
 
-function Sparkline({ values, color }: { values: number[]; color: string }) {
+function num(v: unknown) {
+  const n = typeof v === "number" ? v : parseFloat(String(v ?? ""));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function StatCard({
+  label,
+  value,
+  loading,
+  error,
+  icon: Icon,
+  to,
+  tone,
+}: {
+  label: string;
+  value: number | string;
+  loading?: boolean;
+  error?: boolean;
+  icon: typeof Package;
+  to: string;
+  tone: string;
+}) {
   return (
-    <div className="flex items-end gap-1 h-10">
-      {values.map((v, i) => (
-        <span
-          key={i}
-          className="w-1.5 rounded-full"
-          style={{ height: `${Math.max(15, v * 100)}%`, background: color, opacity: 0.35 + v * 0.65 }}
-        />
-      ))}
+    <Link
+      to={to}
+      className="group relative overflow-hidden rounded-3xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:shadow-premium"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${tone}`}>
+          <Icon className="h-5 w-5" />
+        </span>
+        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition group-hover:text-primary" />
+      </div>
+      <p className="mt-4 truncate text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+        {loading ? <span className="text-muted-foreground">…</span> : error ? <span className="text-sm text-destructive">offline</span> : value}
+      </p>
+    </Link>
+  );
+}
+
+function Panel({
+  title,
+  subtitle,
+  children,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-3xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-bold sm:text-base">{title}</h3>
+          {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
+        </div>
+        {action}
+      </div>
+      <div className="mt-4">{children}</div>
     </div>
   );
 }
 
+const PIE_COLORS = ["var(--ocean)", "var(--sky)", "var(--mint)", "var(--sunset)", "var(--coral)", "var(--lavender)"];
+
 function AdminDashboard() {
+  const bookings = useRows("bookings");
+  const enquiries = useRows("enquiries");
+  const packages = useRows("packages");
+  const deals = useRows("deals");
+  const visas = useRows("visas");
+  const hotels = useRows("hotels");
+  const activities = useRows("activities");
+  const destinations = useRows("destinations");
+  const gallery = useRows("gallery");
+  const payments = useRows("payments");
+
+  const bookingRows = bookings.data ?? [];
+  const enquiryRows = enquiries.data ?? [];
+  const paymentRows = payments.data ?? [];
+
+  const revenue = paymentRows
+    .filter((p) => String(p["status"] ?? "").toLowerCase() === "paid")
+    .reduce((sum, p) => sum + num(p["amount"]), 0);
+
+  const trend = monthlySeries(bookingRows).map((b, k) => ({
+    month: b.label,
+    bookings: b.value,
+    enquiries: monthlySeries(enquiryRows)[k].value,
+  }));
+
+  const typeCounts = Object.entries(
+    bookingRows.reduce<Record<string, number>>((acc, b) => {
+      const t = String(b["booking_type"] ?? b["type"] ?? "other").replace(/_/g, " ");
+      acc[t] = (acc[t] ?? 0) + 1;
+      return acc;
+    }, {}),
+  ).map(([name, value]) => ({ name, value }));
+
+  const catalogue = [
+    { name: "Packages", value: packages.data?.length ?? 0 },
+    { name: "Deals", value: deals.data?.length ?? 0 },
+    { name: "Visas", value: visas.data?.length ?? 0 },
+    { name: "Hotels", value: hotels.data?.length ?? 0 },
+    { name: "Activities", value: activities.data?.length ?? 0 },
+    { name: "Gallery", value: gallery.data?.length ?? 0 },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Hero row */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        {cards.map((c) => (
-          <Link
-            key={c.key}
-            to={c.to}
-            className="group rounded-3xl bg-white p-6 border border-[#eceaf5] hover:shadow-[0_20px_40px_-25px_rgba(26,23,48,0.35)] transition"
-          >
-            <div className="flex items-center justify-between">
-              <span
-                className="grid h-11 w-11 place-items-center rounded-2xl text-white"
-                style={{ background: c.accent }}
-              >
-                <c.icon className="h-5 w-5" />
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f2fb] px-2 py-1 text-[11px] font-semibold text-[#7c5cfc]">
-                <TrendingUp className="h-3 w-3" /> +12%
-              </span>
-            </div>
-            <p className="mt-5 text-xs uppercase tracking-wider text-[#7a7590]">{c.label}</p>
-            <div className="mt-1 flex items-end justify-between gap-3">
-              <p className="text-3xl font-bold tracking-tight text-[#1a1730]">
-                <CountText resourceKey={c.key} />
-              </p>
-              <Sparkline values={c.bars} color={c.accent} />
-            </div>
-          </Link>
-        ))}
+    <div className="space-y-5">
+      {/* Quick actions */}
+      <div className="flex flex-wrap gap-2">
+        <Link
+          to="/admin/$resource/new"
+          params={{ resource: "packages" }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:brightness-110"
+        >
+          <Plus className="h-3.5 w-3.5" /> New package
+        </Link>
+        <Link
+          to="/admin/$resource/new"
+          params={{ resource: "deals" }}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted"
+        >
+          <Tag className="h-3.5 w-3.5" /> New deal
+        </Link>
+        <Link
+          to="/admin/payment-links"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted"
+        >
+          <Link2 className="h-3.5 w-3.5" /> Payment link
+        </Link>
       </div>
 
-      {/* Secondary tiles + activity */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-3xl bg-white p-6 border border-[#eceaf5]">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-[#7a7590]">Catalogue</p>
-              <h3 className="text-lg font-bold text-[#1a1730]">Content overview</h3>
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard
+          label="Total bookings"
+          value={bookingRows.length}
+          loading={bookings.isLoading}
+          error={!!bookings.error}
+          icon={ClipboardList}
+          to="/admin/bookings"
+          tone="bg-primary text-primary-foreground"
+        />
+        <StatCard
+          label="Enquiries"
+          value={enquiryRows.length}
+          loading={enquiries.isLoading}
+          error={!!enquiries.error}
+          icon={MessageSquare}
+          to="/admin/enquiries"
+          tone="bg-sky text-white"
+        />
+        <StatCard
+          label="Revenue (paid)"
+          value={revenue ? revenue.toLocaleString(undefined, { maximumFractionDigits: 0 }) : 0}
+          loading={payments.isLoading}
+          error={!!payments.error}
+          icon={CreditCard}
+          to="/admin/payments"
+          tone="bg-mint text-ocean-deep"
+        />
+        <StatCard
+          label="Live packages"
+          value={packages.data?.length ?? 0}
+          loading={packages.isLoading}
+          error={!!packages.error}
+          icon={Package}
+          to="/admin/packages"
+          tone="bg-ocean-deep text-white"
+        />
+      </div>
+
+      {/* Charts */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Panel title="Bookings & enquiries" subtitle="Last 6 months">
+            <div className="h-56 sm:h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={trend} margin={{ left: -20, right: 6, top: 6 }}>
+                  <defs>
+                    <linearGradient id="gBook" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--sky)" stopOpacity={0.55} />
+                      <stop offset="100%" stopColor="var(--sky)" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gEnq" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--mint)" stopOpacity={0.5} />
+                      <stop offset="100%" stopColor="var(--mint)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 14,
+                      color: "var(--foreground)",
+                      fontSize: 12,
+                    }}
+                  />
+                  <Area type="monotone" dataKey="bookings" stroke="var(--sky)" fill="url(#gBook)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="enquiries" stroke="var(--mint)" fill="url(#gEnq)" strokeWidth={2} />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
-            <Link to="/admin/packages" className="inline-flex items-center gap-1 text-sm font-semibold text-[#7c5cfc]">
-              View more <ArrowUpRight className="h-4 w-4" />
-            </Link>
+          </Panel>
+        </div>
+
+        <Panel title="Booking mix" subtitle="By type">
+          <div className="h-56 sm:h-64">
+            {typeCounts.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={typeCounts} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={3}>
+                    {typeCounts.map((_, k) => (
+                      <Cell key={k} fill={PIE_COLORS[k % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 14,
+                      color: "var(--foreground)",
+                      fontSize: 12,
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="grid h-full place-items-center text-xs text-muted-foreground">
+                No booking data yet
+              </div>
+            )}
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {gridCards.map((c) => (
+        </Panel>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Panel
+            title="Catalogue overview"
+            subtitle="Records per module"
+            action={
+              <Link to="/admin/packages" className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                Manage <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          >
+            <div className="h-52 sm:h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={catalogue} margin={{ left: -20, right: 6, top: 6 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} interval={0} />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <Tooltip
+                    cursor={{ fill: "var(--muted)" }}
+                    contentStyle={{
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 14,
+                      color: "var(--foreground)",
+                      fontSize: 12,
+                    }}
+                  />
+                  <Bar dataKey="value" radius={[8, 8, 0, 0]} fill="var(--ocean)" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Panel>
+        </div>
+
+        <Panel title="Shortcuts" subtitle="Jump to a module">
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { label: "Visas", to: "/admin/visas", icon: Plane },
+              { label: "Hotels", to: "/admin/hotels", icon: Hotel },
+              { label: "Activities", to: "/admin/activities", icon: Ticket },
+              // { label: "Destinations", to: "/admin/destinations", icon: MapPin },
+              { label: "Gallery", to: "/admin/gallery", icon: Images },
+              { label: "Payments", to: "/admin/payments", icon: CreditCard },
+            ].map((s) => (
               <Link
-                key={c.key}
-                to={c.to}
-                className="group flex items-center gap-4 rounded-2xl border border-[#eceaf5] bg-[#faf9fe] p-4 hover:bg-white hover:shadow-sm transition"
+                key={s.to}
+                to={s.to}
+                className="flex items-center gap-2 rounded-2xl border border-border bg-muted/50 px-3 py-2.5 text-xs font-semibold transition hover:bg-muted"
               >
-                <span
-                  className="grid h-10 w-10 place-items-center rounded-xl text-white"
-                  style={{ background: c.accent }}
-                >
-                  <c.icon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[#1a1730]">{c.label}</p>
-                  <p className="text-xs text-[#7a7590]">
-                    <CountText resourceKey={c.key} /> records
-                  </p>
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-[#7a7590] group-hover:text-[#7c5cfc]" />
+                <s.icon className="h-4 w-4 shrink-0 text-primary" />
+                <span className="truncate">{s.label}</span>
               </Link>
             ))}
           </div>
-        </div>
+        </Panel>
+      </div>
 
-        <div className="rounded-3xl bg-[#1a1730] p-6 text-white flex flex-col">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#7c5cfc]" />
-            <p className="text-xs uppercase tracking-wider text-white/70">Live activity</p>
-          </div>
-          <h3 className="mt-2 text-2xl font-bold leading-tight">
-            Your travel desk in one calm view.
-          </h3>
-          <p className="mt-2 text-sm text-white/60">
-            Manage packages, deals, hotels, visas and enquiries with a single
-            source of truth — connected to your Django API.
-          </p>
-          <div className="mt-auto pt-6">
-            <Link
-              to="/admin/bookings"
-              className="inline-flex items-center gap-2 rounded-full bg-[#7c5cfc] px-4 py-2 text-sm font-semibold shadow-[0_10px_20px_-10px_rgba(124,92,252,0.9)] hover:brightness-110"
-            >
-              Open bookings <ArrowUpRight className="h-4 w-4" />
+      {/* Recent activity */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel
+          title="Recent bookings"
+          action={
+            <Link to="/admin/bookings" className="text-xs font-semibold text-primary">
+              View all
             </Link>
-          </div>
-        </div>
+          }
+        >
+          <ul className="divide-y divide-border">
+            {bookingRows.slice(0, 5).map((b, k) => (
+              <li key={k} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    {String(b["first_name"] ?? "") || "Guest"} {String(b["last_name"] ?? "")}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {String(b["booking_type"] ?? b["type"] ?? "booking").replace(/_/g, " ")}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold">
+                  {String(b["payment_status"] ?? b["status"] ?? "new")}
+                </span>
+              </li>
+            ))}
+            {!bookingRows.length ? (
+              <li className="py-6 text-center text-xs text-muted-foreground">No bookings yet</li>
+            ) : null}
+          </ul>
+        </Panel>
+
+        <Panel
+          title="Recent enquiries"
+          action={
+            <Link to="/admin/enquiries" className="text-xs font-semibold text-primary">
+              View all
+            </Link>
+          }
+        >
+          <ul className="divide-y divide-border">
+            {enquiryRows.slice(0, 5).map((e, k) => (
+              <li key={k} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    {String(e["first_name"] ?? e["name"] ?? "Enquiry")} {String(e["last_name"] ?? "")}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {String(e["email"] ?? e["phone"] ?? "")}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold">
+                  {String(e["source"] ?? "web")}
+                </span>
+              </li>
+            ))}
+            {!enquiryRows.length ? (
+              <li className="py-6 text-center text-xs text-muted-foreground">No enquiries yet</li>
+            ) : null}
+          </ul>
+        </Panel>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
 import { PackageCard } from "./../components/site/PackageCard";
-import { packages } from "./../data/travel";
+import { usePackages } from "./../lib/content";
 
 export const Route = createFileRoute("/packages/")({
   head: () => ({
@@ -21,11 +21,11 @@ export const Route = createFileRoute("/packages/")({
 
 function Packages() {
   const [q, setQ] = useState("");
+  const { data: packages = [], isLoading } = usePackages();
 
   const list = packages.filter((p) =>
     q === "" || `${p.name} ${p.destination} ${p.country}`.toLowerCase().includes(q.toLowerCase())
   );
-
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -51,7 +51,7 @@ function Packages() {
         {list.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-muted-foreground">No packages match your search.</p>
-            <button onClick={() => setQ("")} className="mt-4 rounded-full bg-secondary px-5 py-2 text-sm font-semibold">Reset</button>
+            {/* <button onClick={() => setQ("")} className="mt-4 rounded-full bg-secondary px-5 py-2 text-sm font-semibold">Reset</button> */}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">

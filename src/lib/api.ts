@@ -157,7 +157,7 @@ export async function listAll<T>(path: string): Promise<T[]> {
 // ---------- Typed resource helpers ----------
 import type {
   Destination, Package, Deal, Hotel, Activity, Visa,
-  GalleryItem, Blog, Booking, Enquiry, Payment, AdyenSessionResponse,
+  GalleryItem, Blog, Booking, Enquiry, Payment, Testimonial, AdyenSessionResponse,
 } from "./types";
 
 export const resources = {
@@ -169,9 +169,21 @@ export const resources = {
   visas: () => listAll<Visa>("/api/visas/"),
   gallery: () => listAll<GalleryItem>("/api/gallery/"),
   blog: () => listAll<Blog>("/api/blog/"),
+  testimonials: () => listAll<Testimonial>("/api/testimonials/"),
   bookings: () => listAll<Booking>("/api/bookings/"),
   enquiries: () => listAll<Enquiry>("/api/enquiries/"),
   payments: () => listAll<Payment>("/api/payments-log/"),
+};
+
+// Home-page "featured" helpers — mirror Django `is_featured` / `is_trending`.
+export const featured = {
+  packages: () => listAll<Package>("/api/packages/?is_trending=true"),
+  deals: () => listAll<Deal>("/api/deals/?is_featured=true"),
+  hotels: () => listAll<Hotel>("/api/hotels/?is_featured=true"),
+  activities: () => listAll<Activity>("/api/activities/?is_featured=true"),
+  visas: () => listAll<Visa>("/api/visas/?is_featured=true"),
+  gallery: () => listAll<GalleryItem>("/api/gallery/?is_featured=true"),
+  testimonials: () => listAll<Testimonial>("/api/testimonials/?is_active=true"),
 };
 
 export const createBooking = (data: Partial<Booking>) =>
@@ -186,5 +198,20 @@ export const startAdyenPayment = (data: {
   currency: string;
   country_code?: string;
   return_url?: string;
+  shopper_email?: string;
 }) => api.post<AdyenSessionResponse>("/api/payments/sessions/", data, { auth: false });
 
+// Admin-only: generate an Adyen Pay By Link URL (emails customer by default).
+export const createPaymentLink = (data: {
+  booking_ref: string;
+  amount: number | string;
+  currency: string;
+  description?: string;
+  shopper_email?: string;
+  send_email?: boolean;
+}) => api.post<{ payment_id: number; url: string }>("/api/payments/links/", data);
+
+export const getPaymentStatus = (providerRef: string) =>
+  api.get<{ reference: string; amount: string; currency: string; status: string; booking: string }>(
+    `/api/payments/${providerRef}/`,
+  );

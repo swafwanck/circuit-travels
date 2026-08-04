@@ -20,14 +20,21 @@ import { Route as ActivitiesUaeSlugRouteImport } from './routes/activities-uae.$
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivitiesRouteImport } from './routes/admin.activities'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminContactsRouteImport } from './routes/admin.contacts'
 import { Route as AdminDealsRouteImport } from './routes/admin.deals'
 import { Route as AdminDestinationsRouteImport } from './routes/admin.destinations'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
 import { Route as AdminGalleryRouteImport } from './routes/admin.gallery'
+import { Route as AdminHeroSliderRouteImport } from './routes/admin.hero-slider'
+import { Route as AdminHomeSliderRouteImport } from './routes/admin.home-slider'
 import { Route as AdminHotelsRouteImport } from './routes/admin.hotels'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
+import { Route as AdminPaymentLinkRecordsRouteImport } from './routes/admin.payment-link-records'
+import { Route as AdminPaymentLinksRouteImport } from './routes/admin.payment-links'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminTestimonialsRouteImport } from './routes/admin.testimonials'
 import { Route as AdminVisasRouteImport } from './routes/admin.visas'
 import { Route as DealsIndexRouteImport } from './routes/deals.index'
 import { Route as DealsSlugRouteImport } from './routes/deals.$slug'
@@ -37,6 +44,10 @@ import { Route as PackagesIndexRouteImport } from './routes/packages.index'
 import { Route as PackagesSlugRouteImport } from './routes/packages.$slug'
 import { Route as VisaIndexRouteImport } from './routes/visa.index'
 import { Route as VisaSlugRouteImport } from './routes/visa.$slug'
+import { Route as AdminResourceNewRouteImport } from './routes/admin.$resource.new'
+import { Route as AdminResourceIdEditRouteImport } from './routes/admin.$resource.$id.edit'
+import { Route as AdminBookingsTypeTypeRouteImport } from './routes/admin.bookings.type.$type'
+import { Route as AdminEnquiriesSourceSourceRouteImport } from './routes/admin.enquiries.source.$source'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -93,6 +104,11 @@ const AdminBookingsRoute = AdminBookingsRouteImport.update({
   path: '/bookings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminContactsRoute = AdminContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminDealsRoute = AdminDealsRouteImport.update({
   id: '/deals',
   path: '/deals',
@@ -113,6 +129,16 @@ const AdminGalleryRoute = AdminGalleryRouteImport.update({
   path: '/gallery',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminHeroSliderRoute = AdminHeroSliderRouteImport.update({
+  id: '/hero-slider',
+  path: '/hero-slider',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHomeSliderRoute = AdminHomeSliderRouteImport.update({
+  id: '/home-slider',
+  path: '/home-slider',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminHotelsRoute = AdminHotelsRouteImport.update({
   id: '/hotels',
   path: '/hotels',
@@ -128,9 +154,29 @@ const AdminPackagesRoute = AdminPackagesRouteImport.update({
   path: '/packages',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPaymentLinkRecordsRoute = AdminPaymentLinkRecordsRouteImport.update({
+  id: '/payment-link-records',
+  path: '/payment-link-records',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentLinksRoute = AdminPaymentLinksRouteImport.update({
+  id: '/payment-links',
+  path: '/payment-links',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTestimonialsRoute = AdminTestimonialsRouteImport.update({
+  id: '/testimonials',
+  path: '/testimonials',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminVisasRoute = AdminVisasRouteImport.update({
@@ -178,6 +224,27 @@ const VisaSlugRoute = VisaSlugRouteImport.update({
   path: '/visa/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminResourceNewRoute = AdminResourceNewRouteImport.update({
+  id: '/$resource/new',
+  path: '/$resource/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminResourceIdEditRoute = AdminResourceIdEditRouteImport.update({
+  id: '/$resource/$id/edit',
+  path: '/$resource/$id/edit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBookingsTypeTypeRoute = AdminBookingsTypeTypeRouteImport.update({
+  id: '/type/$type',
+  path: '/type/$type',
+  getParentRoute: () => AdminBookingsRoute,
+} as any)
+const AdminEnquiriesSourceSourceRoute =
+  AdminEnquiriesSourceSourceRouteImport.update({
+    id: '/source/$source',
+    path: '/source/$source',
+    getParentRoute: () => AdminEnquiriesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -188,15 +255,22 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/activities-uae/$slug': typeof ActivitiesUaeSlugRoute
   '/admin/activities': typeof AdminActivitiesRoute
-  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/bookings': typeof AdminBookingsRouteWithChildren
+  '/admin/contacts': typeof AdminContactsRoute
   '/admin/deals': typeof AdminDealsRoute
   '/admin/destinations': typeof AdminDestinationsRoute
-  '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/enquiries': typeof AdminEnquiriesRouteWithChildren
   '/admin/gallery': typeof AdminGalleryRoute
+  '/admin/hero-slider': typeof AdminHeroSliderRoute
+  '/admin/home-slider': typeof AdminHomeSliderRoute
   '/admin/hotels': typeof AdminHotelsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/packages': typeof AdminPackagesRoute
+  '/admin/payment-link-records': typeof AdminPaymentLinkRecordsRoute
+  '/admin/payment-links': typeof AdminPaymentLinksRoute
   '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/testimonials': typeof AdminTestimonialsRoute
   '/admin/visas': typeof AdminVisasRoute
   '/deals/$slug': typeof DealsSlugRoute
   '/hotels/$slug': typeof HotelsSlugRoute
@@ -208,6 +282,10 @@ export interface FileRoutesByFullPath {
   '/hotels/': typeof HotelsIndexRoute
   '/packages/': typeof PackagesIndexRoute
   '/visa/': typeof VisaIndexRoute
+  '/admin/$resource/new': typeof AdminResourceNewRoute
+  '/admin/$resource/$id/edit': typeof AdminResourceIdEditRoute
+  '/admin/bookings/type/$type': typeof AdminBookingsTypeTypeRoute
+  '/admin/enquiries/source/$source': typeof AdminEnquiriesSourceSourceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -217,15 +295,22 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/activities-uae/$slug': typeof ActivitiesUaeSlugRoute
   '/admin/activities': typeof AdminActivitiesRoute
-  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/bookings': typeof AdminBookingsRouteWithChildren
+  '/admin/contacts': typeof AdminContactsRoute
   '/admin/deals': typeof AdminDealsRoute
   '/admin/destinations': typeof AdminDestinationsRoute
-  '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/enquiries': typeof AdminEnquiriesRouteWithChildren
   '/admin/gallery': typeof AdminGalleryRoute
+  '/admin/hero-slider': typeof AdminHeroSliderRoute
+  '/admin/home-slider': typeof AdminHomeSliderRoute
   '/admin/hotels': typeof AdminHotelsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/packages': typeof AdminPackagesRoute
+  '/admin/payment-link-records': typeof AdminPaymentLinkRecordsRoute
+  '/admin/payment-links': typeof AdminPaymentLinksRoute
   '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/testimonials': typeof AdminTestimonialsRoute
   '/admin/visas': typeof AdminVisasRoute
   '/deals/$slug': typeof DealsSlugRoute
   '/hotels/$slug': typeof HotelsSlugRoute
@@ -237,6 +322,10 @@ export interface FileRoutesByTo {
   '/hotels': typeof HotelsIndexRoute
   '/packages': typeof PackagesIndexRoute
   '/visa': typeof VisaIndexRoute
+  '/admin/$resource/new': typeof AdminResourceNewRoute
+  '/admin/$resource/$id/edit': typeof AdminResourceIdEditRoute
+  '/admin/bookings/type/$type': typeof AdminBookingsTypeTypeRoute
+  '/admin/enquiries/source/$source': typeof AdminEnquiriesSourceSourceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -248,15 +337,22 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/activities-uae/$slug': typeof ActivitiesUaeSlugRoute
   '/admin/activities': typeof AdminActivitiesRoute
-  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/bookings': typeof AdminBookingsRouteWithChildren
+  '/admin/contacts': typeof AdminContactsRoute
   '/admin/deals': typeof AdminDealsRoute
   '/admin/destinations': typeof AdminDestinationsRoute
-  '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/enquiries': typeof AdminEnquiriesRouteWithChildren
   '/admin/gallery': typeof AdminGalleryRoute
+  '/admin/hero-slider': typeof AdminHeroSliderRoute
+  '/admin/home-slider': typeof AdminHomeSliderRoute
   '/admin/hotels': typeof AdminHotelsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/packages': typeof AdminPackagesRoute
+  '/admin/payment-link-records': typeof AdminPaymentLinkRecordsRoute
+  '/admin/payment-links': typeof AdminPaymentLinksRoute
   '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/testimonials': typeof AdminTestimonialsRoute
   '/admin/visas': typeof AdminVisasRoute
   '/deals/$slug': typeof DealsSlugRoute
   '/hotels/$slug': typeof HotelsSlugRoute
@@ -268,6 +364,10 @@ export interface FileRoutesById {
   '/hotels/': typeof HotelsIndexRoute
   '/packages/': typeof PackagesIndexRoute
   '/visa/': typeof VisaIndexRoute
+  '/admin/$resource/new': typeof AdminResourceNewRoute
+  '/admin/$resource/$id/edit': typeof AdminResourceIdEditRoute
+  '/admin/bookings/type/$type': typeof AdminBookingsTypeTypeRoute
+  '/admin/enquiries/source/$source': typeof AdminEnquiriesSourceSourceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -281,14 +381,21 @@ export interface FileRouteTypes {
     | '/activities-uae/$slug'
     | '/admin/activities'
     | '/admin/bookings'
+    | '/admin/contacts'
     | '/admin/deals'
     | '/admin/destinations'
     | '/admin/enquiries'
     | '/admin/gallery'
+    | '/admin/hero-slider'
+    | '/admin/home-slider'
     | '/admin/hotels'
     | '/admin/login'
     | '/admin/packages'
+    | '/admin/payment-link-records'
+    | '/admin/payment-links'
     | '/admin/payments'
+    | '/admin/settings'
+    | '/admin/testimonials'
     | '/admin/visas'
     | '/deals/$slug'
     | '/hotels/$slug'
@@ -300,6 +407,10 @@ export interface FileRouteTypes {
     | '/hotels/'
     | '/packages/'
     | '/visa/'
+    | '/admin/$resource/new'
+    | '/admin/$resource/$id/edit'
+    | '/admin/bookings/type/$type'
+    | '/admin/enquiries/source/$source'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -310,14 +421,21 @@ export interface FileRouteTypes {
     | '/activities-uae/$slug'
     | '/admin/activities'
     | '/admin/bookings'
+    | '/admin/contacts'
     | '/admin/deals'
     | '/admin/destinations'
     | '/admin/enquiries'
     | '/admin/gallery'
+    | '/admin/hero-slider'
+    | '/admin/home-slider'
     | '/admin/hotels'
     | '/admin/login'
     | '/admin/packages'
+    | '/admin/payment-link-records'
+    | '/admin/payment-links'
     | '/admin/payments'
+    | '/admin/settings'
+    | '/admin/testimonials'
     | '/admin/visas'
     | '/deals/$slug'
     | '/hotels/$slug'
@@ -329,6 +447,10 @@ export interface FileRouteTypes {
     | '/hotels'
     | '/packages'
     | '/visa'
+    | '/admin/$resource/new'
+    | '/admin/$resource/$id/edit'
+    | '/admin/bookings/type/$type'
+    | '/admin/enquiries/source/$source'
   id:
     | '__root__'
     | '/'
@@ -340,14 +462,21 @@ export interface FileRouteTypes {
     | '/activities-uae/$slug'
     | '/admin/activities'
     | '/admin/bookings'
+    | '/admin/contacts'
     | '/admin/deals'
     | '/admin/destinations'
     | '/admin/enquiries'
     | '/admin/gallery'
+    | '/admin/hero-slider'
+    | '/admin/home-slider'
     | '/admin/hotels'
     | '/admin/login'
     | '/admin/packages'
+    | '/admin/payment-link-records'
+    | '/admin/payment-links'
     | '/admin/payments'
+    | '/admin/settings'
+    | '/admin/testimonials'
     | '/admin/visas'
     | '/deals/$slug'
     | '/hotels/$slug'
@@ -359,6 +488,10 @@ export interface FileRouteTypes {
     | '/hotels/'
     | '/packages/'
     | '/visa/'
+    | '/admin/$resource/new'
+    | '/admin/$resource/$id/edit'
+    | '/admin/bookings/type/$type'
+    | '/admin/enquiries/source/$source'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -459,6 +592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBookingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/contacts': {
+      id: '/admin/contacts'
+      path: '/contacts'
+      fullPath: '/admin/contacts'
+      preLoaderRoute: typeof AdminContactsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/deals': {
       id: '/admin/deals'
       path: '/deals'
@@ -487,6 +627,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGalleryRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/hero-slider': {
+      id: '/admin/hero-slider'
+      path: '/hero-slider'
+      fullPath: '/admin/hero-slider'
+      preLoaderRoute: typeof AdminHeroSliderRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/home-slider': {
+      id: '/admin/home-slider'
+      path: '/home-slider'
+      fullPath: '/admin/home-slider'
+      preLoaderRoute: typeof AdminHomeSliderRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/hotels': {
       id: '/admin/hotels'
       path: '/hotels'
@@ -508,11 +662,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPackagesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/payment-link-records': {
+      id: '/admin/payment-link-records'
+      path: '/payment-link-records'
+      fullPath: '/admin/payment-link-records'
+      preLoaderRoute: typeof AdminPaymentLinkRecordsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payment-links': {
+      id: '/admin/payment-links'
+      path: '/payment-links'
+      fullPath: '/admin/payment-links'
+      preLoaderRoute: typeof AdminPaymentLinksRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/payments': {
       id: '/admin/payments'
       path: '/payments'
       fullPath: '/admin/payments'
       preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/testimonials': {
+      id: '/admin/testimonials'
+      path: '/testimonials'
+      fullPath: '/admin/testimonials'
+      preLoaderRoute: typeof AdminTestimonialsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/visas': {
@@ -578,37 +760,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/$resource/new': {
+      id: '/admin/$resource/new'
+      path: '/$resource/new'
+      fullPath: '/admin/$resource/new'
+      preLoaderRoute: typeof AdminResourceNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$resource/$id/edit': {
+      id: '/admin/$resource/$id/edit'
+      path: '/$resource/$id/edit'
+      fullPath: '/admin/$resource/$id/edit'
+      preLoaderRoute: typeof AdminResourceIdEditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bookings/type/$type': {
+      id: '/admin/bookings/type/$type'
+      path: '/type/$type'
+      fullPath: '/admin/bookings/type/$type'
+      preLoaderRoute: typeof AdminBookingsTypeTypeRouteImport
+      parentRoute: typeof AdminBookingsRoute
+    }
+    '/admin/enquiries/source/$source': {
+      id: '/admin/enquiries/source/$source'
+      path: '/source/$source'
+      fullPath: '/admin/enquiries/source/$source'
+      preLoaderRoute: typeof AdminEnquiriesSourceSourceRouteImport
+      parentRoute: typeof AdminEnquiriesRoute
+    }
   }
 }
 
+interface AdminBookingsRouteChildren {
+  AdminBookingsTypeTypeRoute: typeof AdminBookingsTypeTypeRoute
+}
+
+const AdminBookingsRouteChildren: AdminBookingsRouteChildren = {
+  AdminBookingsTypeTypeRoute: AdminBookingsTypeTypeRoute,
+}
+
+const AdminBookingsRouteWithChildren = AdminBookingsRoute._addFileChildren(
+  AdminBookingsRouteChildren,
+)
+
+interface AdminEnquiriesRouteChildren {
+  AdminEnquiriesSourceSourceRoute: typeof AdminEnquiriesSourceSourceRoute
+}
+
+const AdminEnquiriesRouteChildren: AdminEnquiriesRouteChildren = {
+  AdminEnquiriesSourceSourceRoute: AdminEnquiriesSourceSourceRoute,
+}
+
+const AdminEnquiriesRouteWithChildren = AdminEnquiriesRoute._addFileChildren(
+  AdminEnquiriesRouteChildren,
+)
+
 interface AdminRouteChildren {
   AdminActivitiesRoute: typeof AdminActivitiesRoute
-  AdminBookingsRoute: typeof AdminBookingsRoute
+  AdminBookingsRoute: typeof AdminBookingsRouteWithChildren
+  AdminContactsRoute: typeof AdminContactsRoute
   AdminDealsRoute: typeof AdminDealsRoute
   AdminDestinationsRoute: typeof AdminDestinationsRoute
-  AdminEnquiriesRoute: typeof AdminEnquiriesRoute
+  AdminEnquiriesRoute: typeof AdminEnquiriesRouteWithChildren
   AdminGalleryRoute: typeof AdminGalleryRoute
+  AdminHeroSliderRoute: typeof AdminHeroSliderRoute
+  AdminHomeSliderRoute: typeof AdminHomeSliderRoute
   AdminHotelsRoute: typeof AdminHotelsRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminPackagesRoute: typeof AdminPackagesRoute
+  AdminPaymentLinkRecordsRoute: typeof AdminPaymentLinkRecordsRoute
+  AdminPaymentLinksRoute: typeof AdminPaymentLinksRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminTestimonialsRoute: typeof AdminTestimonialsRoute
   AdminVisasRoute: typeof AdminVisasRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminResourceNewRoute: typeof AdminResourceNewRoute
+  AdminResourceIdEditRoute: typeof AdminResourceIdEditRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivitiesRoute: AdminActivitiesRoute,
-  AdminBookingsRoute: AdminBookingsRoute,
+  AdminBookingsRoute: AdminBookingsRouteWithChildren,
+  AdminContactsRoute: AdminContactsRoute,
   AdminDealsRoute: AdminDealsRoute,
   AdminDestinationsRoute: AdminDestinationsRoute,
-  AdminEnquiriesRoute: AdminEnquiriesRoute,
+  AdminEnquiriesRoute: AdminEnquiriesRouteWithChildren,
   AdminGalleryRoute: AdminGalleryRoute,
+  AdminHeroSliderRoute: AdminHeroSliderRoute,
+  AdminHomeSliderRoute: AdminHomeSliderRoute,
   AdminHotelsRoute: AdminHotelsRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminPackagesRoute: AdminPackagesRoute,
+  AdminPaymentLinkRecordsRoute: AdminPaymentLinkRecordsRoute,
+  AdminPaymentLinksRoute: AdminPaymentLinksRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminTestimonialsRoute: AdminTestimonialsRoute,
   AdminVisasRoute: AdminVisasRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminResourceNewRoute: AdminResourceNewRoute,
+  AdminResourceIdEditRoute: AdminResourceIdEditRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

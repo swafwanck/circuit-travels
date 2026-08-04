@@ -12,12 +12,11 @@ import { useEffect, type ReactNode } from "react";
 
 
 import appCss from "../styles.css?url";
-// import "@fontsource/space-grotesk/400.css";
-// import "@fontsource/space-grotesk/600.css";
-// import "@fontsource/space-grotesk/700.css";
-// import "@fontsource/dm-sans/400.css";
-// import "@fontsource/dm-sans/500.css";
-// import "@fontsource/dm-sans/700.css";
+// import "@fontsource/poppins/400.css";
+// import "@fontsource/poppins/500.css";
+// import "@fontsource/poppins/600.css";
+// import "@fontsource/poppins/700.css";
+// import "@fontsource/poppins/800.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SpotlightTicker } from "./../components/site/SpotlightTicker";
 import { EnquiryPopup } from "./../components/site/EnquiryPopup";
@@ -96,11 +95,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body>
+      {/* <body> */}
+      <body suppressHydrationWarning>
         {children}
         <Scripts />
       </body>
@@ -127,5 +128,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
-

@@ -3,25 +3,16 @@ import { useState } from "react";
 import { Check, MapPin, Building2, Star, Shield, Wifi, Utensils, Waves, Sparkles } from "lucide-react";
 import { Header } from "./../components/site/Header";
 import { Footer } from "./../components/site/Footer";
-import { hotels } from "./../data/travel";
+import { useHotel } from "./../lib/content";
+import type { UIHotelFull } from "./../lib/content";
 import { useEnquiry } from "./../components/site/EnquiryProvider";
 
 export const Route = createFileRoute("/hotels/$slug")({
-  loader: ({ params }) => {
-    const hotel = hotels.find((h) => h.slug === params.slug);
-    if (!hotel) throw notFound();
-    return { hotel };
-  },
-  head: ({ loaderData }) => ({
+  head: () => ({
     meta: [
-      { title: `${loaderData?.hotel.name} — Circuit Travels Hotels` },
-      { name: "description", content: loaderData?.hotel.summary ?? "" },
-      { property: "og:title", content: loaderData?.hotel.name },
-      { property: "og:description", content: loaderData?.hotel.summary },
-      { property: "og:image", content: loaderData?.hotel.image },
-      { property: "og:url", content: `/hotels/${loaderData?.hotel.slug}` },
+      { title: "Hotel — Circuit Travels" },
+      { name: "description", content: "Explore hotel details, pricing and inclusions with Circuit Travels." },
     ],
-    links: [{ rel: "canonical", href: `/hotels/${loaderData?.hotel.slug}` }],
   }),
   notFoundComponent: () => (
     <div className="min-h-screen grid place-items-center"><p>Hotel not found.</p></div>
@@ -33,7 +24,19 @@ export const Route = createFileRoute("/hotels/$slug")({
 });
 
 function HotelDetail() {
-  const { hotel } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { data: hotel, isLoading } = useHotel(slug);
+
+  if (isLoading) {
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+  if (!hotel) {
+    return <div className="min-h-screen grid place-items-center"><p>Hotel not found.</p></div>;
+  }
+  return <HotelDetailView hotel={hotel} />;
+}
+
+function HotelDetailView({ hotel }: { hotel: UIHotelFull }) {
   const { open } = useEnquiry();
   const tabs = ["overview", "rooms", "amenities", "policies"] as const;
   type Tab = (typeof tabs)[number];

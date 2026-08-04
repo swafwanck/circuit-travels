@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, Clock, ArrowRight, Shield } from "lucide-react";
-import { Header } from "./../components/site/Header";
-import { Footer } from "./../components/site/Footer";
-import { SectionHeader } from "./../components/site/Section";
-import { uaeActivities } from "./../data/travel";
+import { Header } from "@/components/site/Header";
+import { Footer } from "@/components/site/Footer";
+import { SectionHeader } from "@/components/site/Section";
+import { useActivities } from "@/lib/content";
 
 
 export const Route = createFileRoute("/activities-uae/")({
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/activities-uae/")({
 });
 
 function UAEActivities() {
+  const { data: uaeActivities = [] } = useActivities();
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -62,10 +63,10 @@ function UAEActivities() {
                   <p className="mt-2 hidden sm:block text-xs text-black line-clamp-2">{a.summary}</p>
                   <div className="mt-auto pt-3 flex items-end justify-between gap-2">
                     <div>
-                      <p className="text-[9px] text-black">from <span className="line-through">${a.price}</span></p>
+                      {/* <p className="text-[9px] text-black">from <span className="line-through">${a.price}</span></p> */}
                       <p className="font-display text-lg sm:text-xl font-bold text-black leading-none">
                         ${a.offerPrice}
-                        <span className="text-[10px] font-sans font-normal text-black">/pp</span>
+                        <span className="text-[13px] font-sans font-bold text-black">/ Person</span>
                       </p>
                     </div>
                     <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-[11px] font-semibold text-black group-hover:bg-sunset group-hover:text-white transition-all">
