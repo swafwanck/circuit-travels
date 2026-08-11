@@ -18,7 +18,6 @@ import appCss from "../styles.css?url";
 // import "@fontsource/poppins/700.css";
 // import "@fontsource/poppins/800.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SpotlightTicker } from "./../components/site/SpotlightTicker";
 import { EnquiryPopup } from "./../components/site/EnquiryPopup";
 import { EnquiryProvider } from "./../components/site/EnquiryProvider";
 import { FloatingAssist } from "./../components/site/FloatingAssist";
@@ -95,12 +94,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    // <html lang="en">
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      {/* <body> */}
       <body suppressHydrationWarning>
         {children}
         <Scripts />
@@ -119,7 +116,6 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <EnquiryProvider>
         <PageLoader />
-        {!isAdmin && <SpotlightTicker />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         {!isAdmin && isHome && <EnquiryPopup />}

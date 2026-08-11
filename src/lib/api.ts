@@ -89,6 +89,10 @@ async function request<T>(
   if (!res.ok) {
     if (res.status === 401 && auth) {
       clearSession();
+      // A stale token must never hide public content: retry once anonymously.
+      if (token) {
+        return request<T>(path, { ...options, auth: false });
+      }
     }
     const message =
       (isJson && body && typeof body === "object" && "detail" in body
@@ -156,19 +160,17 @@ export async function listAll<T>(path: string): Promise<T[]> {
 
 // ---------- Typed resource helpers ----------
 import type {
-  Destination, Package, Deal, Hotel, Activity, Visa,
-  GalleryItem, Blog, Booking, Enquiry, Payment, Testimonial, AdyenSessionResponse,
+  Package, Deal, Hotel, Activity, Visa,
+  GalleryItem, Booking, Enquiry, Payment, Testimonial, AdyenSessionResponse,
 } from "./types";
 
 export const resources = {
-  destinations: () => listAll<Destination>("/api/destinations/"),
   packages: () => listAll<Package>("/api/packages/"),
   deals: () => listAll<Deal>("/api/deals/"),
   hotels: () => listAll<Hotel>("/api/hotels/"),
   activities: () => listAll<Activity>("/api/activities/"),
   visas: () => listAll<Visa>("/api/visas/"),
   gallery: () => listAll<GalleryItem>("/api/gallery/"),
-  blog: () => listAll<Blog>("/api/blog/"),
   testimonials: () => listAll<Testimonial>("/api/testimonials/"),
   bookings: () => listAll<Booking>("/api/bookings/"),
   enquiries: () => listAll<Enquiry>("/api/enquiries/"),

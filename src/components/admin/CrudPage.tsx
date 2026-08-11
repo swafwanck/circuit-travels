@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Eye, Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 
-import { api, listAll } from "@/lib/api";
+import { api, listAll } from "./../../lib/api";
 import type { Resource, ResourceField } from "./resources";
 import type { Row } from "./fields";
 import { Button } from "./../../components/ui/button";
@@ -20,6 +20,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "./../../components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "./../../components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -46,6 +53,7 @@ export function CrudPage({
   const idKey = resource.identifier ?? "id";
   const [search, setSearch] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
+  const [viewRow, setViewRow] = useState<Row | null>(null);
 
   const queryKey = ["admin", resource.key];
   const { data, isLoading, isFetching, error, refetch } = useQuery({
@@ -73,18 +81,49 @@ export function CrudPage({
       if (!search) return true;
       const q = search.toLowerCase();
       return Object.values(r).some((v) => v != null && String(v).toLowerCase().includes(q));
-    });
+    })
+    // Always list oldest first (1, 2, 3 …) instead of newest first.
+    .sort((a, b) => Number(a[idKey] ?? 0) - Number(b[idKey] ?? 0));
 
   function cellValue(row: Row, f: ResourceField) {
-    const v = row[f.name];
+    const v = f.compute ? f.compute(row) : row[f.name];
     if (f.type === "boolean") {
       return <Badge variant={v ? "default" : "secondary"}>{v ? "Yes" : "No"}</Badge>;
+    }
+    if (f.type === "gallery" && Array.isArray(v)) {
+      const urls = v.filter((x): x is string => typeof x === "string" && !!x);
+      if (!urls.length) return <span className="text-sm text-muted-foreground">—</span>;
+      return (
+        <div className="flex items-center gap-1">
+          {urls.slice(0, 3).map((u, i) => (
+            <img
+              key={i}
+              src={u}
+              alt=""
+              loading="lazy"
+              className="h-10 w-10 rounded-md object-cover ring-1 ring-border"
+            />
+          ))}
+          {urls.length > 3 ? (
+            <span className="text-[11px] text-muted-foreground">+{urls.length - 3}</span>
+          ) : null}
+        </div>
+      );
     }
     if (Array.isArray(v)) {
       return <span className="text-sm text-muted-foreground">{v.length} item(s)</span>;
     }
-    if (f.type === "image" && typeof v === "string" && v) {
-      return <img src={v} alt="" className="h-10 w-14 rounded-md object-cover" />;
+    if (f.type === "image") {
+      return typeof v === "string" && v ? (
+        <img
+          src={v}
+          alt=""
+          loading="lazy"
+          className="h-10 w-14 rounded-md object-cover ring-1 ring-border"
+        />
+      ) : (
+        <span className="text-sm text-muted-foreground">—</span>
+      );
     }
     return (
       <span className="line-clamp-2 text-sm">{v == null || v === "" ? "—" : String(v)}</span>
@@ -177,8 +216,16 @@ export function CrudPage({
                   ))}
                 </div>
                 <div className="flex shrink-0 gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="View details" className="text-black hover:bg-black hover:text-white dark:text-white dark:hover:bg-white dark:hover:text-black"
+                    onClick={() => setViewRow(row)}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
                   {readOnly ? null : (
-                    <Button asChild variant="ghost" size="icon" aria-label="Edit">
+                    <Button asChild variant="ghost" size="icon" aria-label="Edit" className="text-black hover:bg-black hover:text-white dark:text-white dark:hover:bg-white dark:hover:text-black">
                       <Link
                         to="/admin/$resource/$id/edit"
                         params={{ resource: resource.key, id: String(row[idKey]) }}
@@ -190,10 +237,10 @@ export function CrudPage({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Delete"
+                    aria-label="Delete" className="text-black hover:bg-destructive hover:text-white dark:text-white dark:hover:bg-destructive dark:hover:text-white"
                     onClick={() => setConfirmDelete(row)}
                   >
-                    <Trash2 className="h-4 w-4 text-destructive" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -213,7 +260,7 @@ export function CrudPage({
                   {f.label}
                 </TableHead>
               ))}
-              <TableHead className="w-28 text-right">Actions</TableHead>
+              <TableHead className="w-36 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -244,8 +291,16 @@ export function CrudPage({
                     </TableCell>
                   ))}
                   <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="View details" className="text-black hover:bg-black hover:text-white dark:text-white dark:hover:bg-white dark:hover:text-black"
+                      onClick={() => setViewRow(row)}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
                     {readOnly ? null : (
-                      <Button asChild variant="ghost" size="icon" aria-label="Edit">
+                      <Button asChild variant="ghost" size="icon" aria-label="Edit" className="text-black hover:bg-black hover:text-white dark:text-white dark:hover:bg-white dark:hover:text-black">
                         <Link
                           to="/admin/$resource/$id/edit"
                           params={{ resource: resource.key, id: String(row[idKey]) }}
@@ -257,10 +312,10 @@ export function CrudPage({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label="Delete"
+                      aria-label="Delete" className="text-black hover:bg-destructive hover:text-white dark:text-white dark:hover:bg-destructive dark:hover:text-white"
                       onClick={() => setConfirmDelete(row)}
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -269,6 +324,19 @@ export function CrudPage({
           </TableBody>
         </Table>
       </div>
+
+      <Dialog open={!!viewRow} onOpenChange={(o) => !o && setViewRow(null)}>
+        <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{resource.label} details</DialogTitle>
+            <DialogDescription>
+              Record #{viewRow ? String(viewRow[idKey] ?? "—") : ""}
+            </DialogDescription>
+          </DialogHeader>
+          {viewRow ? <RecordDetails row={viewRow} fields={visibleFields(resource.fields, viewRow)} /> : null}
+        </DialogContent>
+      </Dialog>
+
 
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
         <AlertDialogContent>
@@ -286,6 +354,89 @@ export function CrudPage({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+/* ---------------- details view ---------------- */
+
+/** Only show fields that apply to this record (e.g. deal category) and that hold a value. */
+function visibleFields(fields: ResourceField[], row: Row): ResourceField[] {
+  return fields.filter((f) => {
+    if (f.showFor) {
+      const current = String(row[f.showFor.field] ?? "").toLowerCase();
+      if (!f.showFor.values.includes(current)) return false;
+    }
+    const v = f.compute ? f.compute(row) : row[f.name];
+    if (v == null || v === "") return false;
+    if (Array.isArray(v) && v.length === 0) return false;
+    return true;
+  });
+}
+
+function urls(v: unknown): string[] {
+  if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string" && !!x);
+  return typeof v === "string" && v ? [v] : [];
+}
+
+function RecordDetails({ row, fields }: { row: Row; fields: ResourceField[] }) {
+  const media = fields.filter((f) => f.type === "image" || f.type === "gallery");
+  const rest = fields.filter((f) => f.type !== "image" && f.type !== "gallery");
+  const images = media.flatMap((f) => urls(row[f.name]));
+
+  return (
+    <div className="space-y-5">
+      {images.length ? (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {images.map((u, i) => (
+            <a key={i} href={u} target="_blank" rel="noreferrer" className="group">
+              <img
+                src={u}
+                alt=""
+                loading="lazy"
+                className="aspect-square w-full rounded-xl object-cover ring-1 ring-border transition group-hover:opacity-90"
+              />
+            </a>
+          ))}
+        </div>
+      ) : null}
+
+      <dl className="grid gap-3 sm:grid-cols-2">
+        {rest.map((f) => {
+          const v = f.compute ? f.compute(row) : row[f.name];
+          let display: React.ReactNode;
+          if (v == null || v === "") display = "—";
+          else if (typeof v === "boolean") display = v ? "Yes" : "No";
+          else if (Array.isArray(v))
+            display = (
+              <ul className="list-disc space-y-1 pl-4">
+                {v.map((item, i) => (
+                  <li key={i} className="break-words">
+                    {typeof item === "object" && item !== null
+                      ? Object.entries(item as Record<string, unknown>)
+                          .map(([k, val]) => `${k}: ${Array.isArray(val) ? val.join(", ") : String(val ?? "")}`)
+                          .join(" — ")
+                      : String(item)}
+                  </li>
+                ))}
+              </ul>
+            );
+          else if (typeof v === "object") display = JSON.stringify(v);
+          else display = String(v);
+
+          return (
+            <div
+              key={f.name}
+              className={`rounded-xl border border-border bg-muted/30 p-3 ${f.full ? "sm:col-span-2" : ""}`}
+            >
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {f.label}
+              </dt>
+              <dd className="mt-1 whitespace-pre-wrap break-words text-sm">{display}</dd>
+            </div>
+          );
+        })}
+      </dl>
     </div>
   );
 }

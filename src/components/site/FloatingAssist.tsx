@@ -10,7 +10,7 @@ const NUMBERS = [
   { value: "04 123 4567", tel: "+97141234567" },
   { value: "800 247284", tel: "+971800247284" },
 ];
-const WHATSAPP = "971502475643";
+const WHATSAPP = "+918301847136";
 
 export function FloatingAssist() {
   const [open, setOpen] = useState(false);
@@ -47,15 +47,15 @@ export function FloatingAssist() {
             >
               <div className="flex items-start justify-between gap-2 px-4 sm:px-5 pt-4 sm:pt-5 pb-3 border-b border-border">
                 <div className="min-w-0">
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-black">Need Assistance?</h3>
-                  <p className="mt-1 text-[11px] sm:text-xs text-black leading-snug">
-                    Travel consultants available 7 days · 9:30 AM – 7:30 PM
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-sunset">Need Assistance?</h3>
+                  <p className="mt-1 text-[12px] sm:text-xs font-semibold text-black leading-snug">
+                    Travel consultants available 24 hours.
                   </p>
                 </div>
                 <button
                   onClick={() => setOpen(false)}
                   aria-label="Close"
-                  className="shrink-0 grid h-8 w-8 place-items-center rounded-full hover:bg-secondary transition text-black"
+                  className="shrink-0 grid h-8 w-8 place-items-center rounded-[10px] hover:bg-sunset hover:text-white transition text-black"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -70,7 +70,7 @@ export function FloatingAssist() {
                       href={`tel:${n.tel}`}
                       className="flex items-center gap-2 py-1 text-black hover:text-sunset transition"
                     >
-                      <Phone className="h-3.5 w-3.5 shrink-0 text-black" />
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-sunset hover:text-black" />
                       <span className="text-xs sm:text-sm font-semibold tracking-tight truncate">{n.value}</span>
                     </a>
                   ))}
@@ -83,13 +83,15 @@ export function FloatingAssist() {
                   openEnquiry({
                     title: "Request a Call Back",
                     subtitle: "Share your details — we'll call you within 30 minutes.",
-                    subject: "Call Back Request",
+                    itemTitle: "Call Back Request",
+                    askService: true,
+                    channel: "whatsapp",
                   });
                 }}
                 className="w-full text-left px-4 sm:px-5 py-3 sm:py-4 bg-white border-b border-border hover:bg-secondary/40 transition"
               >
                 <span className="flex items-center gap-2 text-black font-semibold text-sm">
-                  <PhoneCall className="h-4 w-4 text-black" /> Request a Call Back
+                  <PhoneCall className="h-4 w-4 text-sunset" /> Request a Call Back
                 </span>
                 <span className="mt-1 block text-[11px] sm:text-xs text-black">Our team will call you within 30 minutes.</span>
               </button>
@@ -99,12 +101,12 @@ export function FloatingAssist() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                className="block px-4 sm:px-5 py-3 sm:py-4 bg-white hover:bg-green-500/40 transition"
+                className="block px-4 sm:px-5 py-3 sm:py-4 bg-white text-black hover:bg-sunset/70 hover:text-white transition"
               >
-                <span className="flex items-center gap-2 text-black font-semibold text-sm">
+                <span className="flex items-center gap-2 font-bold text-sm ">
                   <WhatsAppIcon className="h-4 w-4" /> WhatsApp Chat
                 </span>
-                <span className="mt-1 block text-[11px] sm:text-xs text-black">Instant replies on WhatsApp.</span>
+                <span className="mt-1 block text-[12px] sm:text-xs">Instant replies on WhatsApp.</span>
               </a>
             </motion.div>
           </motion.div>
@@ -126,7 +128,7 @@ export function FloatingAssist() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Need Assistance"
-          className="inline-flex items-center gap-1.5 rounded-full bg-white text-black border border-border shadow-premium hover:scale-105 transition-transform px-3 sm:px-4 py-2 sm:py-2.5"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white text-ocean-deep border border-border shadow-premium hover:scale-105 transition-transform px-3 sm:px-4 py-2 sm:py-2.5"
         >
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full rounded-full bg-sunset opacity-60 animate-ping" />

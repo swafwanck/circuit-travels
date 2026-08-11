@@ -69,12 +69,12 @@ export const NAV_GROUPS: Group[] = [
     icon: MessageSquare,
     items: [
       { title: "All enquiries", to: "/admin/enquiries", icon: MessageSquare },
-      { title: "Home form", to: "/admin/enquiries/source/home", icon: Home },
-      { title: "Package", to: "/admin/enquiries/source/package", icon: Package },
-      { title: "Deals", to: "/admin/enquiries/source/deal", icon: Tag },
-      { title: "Activities", to: "/admin/enquiries/source/activity", icon: Ticket },
-      { title: "Visa", to: "/admin/enquiries/source/visa", icon: Plane },
-      { title: "Hotel", to: "/admin/enquiries/source/hotel", icon: Hotel },
+      // { title: "Home form", to: "/admin/enquiries/source/home", icon: Home },
+      // { title: "Package", to: "/admin/enquiries/source/package", icon: Package },
+      // { title: "Deals", to: "/admin/enquiries/source/deal", icon: Tag },
+      // { title: "Activities", to: "/admin/enquiries/source/activity", icon: Ticket },
+      // { title: "Visa", to: "/admin/enquiries/source/visa", icon: Plane },
+      // { title: "Hotel", to: "/admin/enquiries/source/hotel", icon: Hotel },
       { title: "Contact Messages", to: "/admin/contacts", icon: Mail },
     ],
   },
@@ -83,12 +83,12 @@ export const NAV_GROUPS: Group[] = [
     icon: ClipboardList,
     items: [
       { title: "All bookings", to: "/admin/bookings", icon: ClipboardList },
-      { title: "Package", to: "/admin/bookings/type/package", icon: Package },
-      { title: "Deal package", to: "/admin/bookings/type/deal_package", icon: Tag },
-      { title: "Activities", to: "/admin/bookings/type/activity", icon: Ticket },
-      { title: "Deal activities", to: "/admin/bookings/type/deal_activity", icon: Ticket },
-      { title: "Hotels", to: "/admin/bookings/type/hotel", icon: Hotel },
-      { title: "Deal hotels", to: "/admin/bookings/type/deal_hotel", icon: Hotel },
+      // { title: "Package", to: "/admin/bookings/type/package", icon: Package },
+      // { title: "Deal package", to: "/admin/bookings/type/deal_package", icon: Tag },
+      // { title: "Activities", to: "/admin/bookings/type/activity", icon: Ticket },
+      // { title: "Deal activities", to: "/admin/bookings/type/deal_activity", icon: Ticket },
+      // { title: "Hotels", to: "/admin/bookings/type/hotel", icon: Hotel },
+      // { title: "Deal hotels", to: "/admin/bookings/type/deal_hotel", icon: Hotel },
     ],
   },
   {
@@ -97,7 +97,7 @@ export const NAV_GROUPS: Group[] = [
     items: [
       { title: "Generate link", to: "/admin/payment-links", icon: Link2 },
       { title: "Payment links", to: "/admin/payment-link-records", icon: Link2 },
-      { title: "Payment records", to: "/admin/payments", icon: CreditCard },
+      
     ],
   },
 ];
@@ -140,7 +140,7 @@ export function AdminSidebar({
 
   const showItems = (g: Group) =>
     g.flat || open === g.label || hovered === g.label || groupHasActive(g);
-
+  
   return (
     <>
       {mobileOpen ? (

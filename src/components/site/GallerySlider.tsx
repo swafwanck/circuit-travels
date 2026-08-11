@@ -23,7 +23,7 @@ export function GallerySlider() {
         {strip.map((src, i) => (
           <div
             key={i}
-            className="shrink-0 w-[42vw] xs:w-[38vw] sm:w-[26vw] md:w-[20vw] lg:w-[16vw] aspect-[3/4] rounded-3xl overflow-hidden shadow-premium ring-1 ring-black/5 bg-muted"
+            className="shrink-0 w-[42vw] xs:w-[38vw] sm:w-[26vw] md:w-[20vw] lg:w-[16vw] aspect-[3/4] rounded-3xl overflow-hidden"
           >
             <img
               src={src}

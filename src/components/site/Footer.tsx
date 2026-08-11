@@ -50,9 +50,10 @@ export function Footer() {
         <div>
           <h4 className="font-display text-lg font-semibold">Get in touch</h4>
           <ul className="mt-4 space-y-3 text-sm text-white/70">
-            <li className="flex gap-2"><Mail className="h-4 w-4 mt-0.5 text-accent shrink-0" /> <span className="break-all">hello@voyara.travel</span></li>
-            <li className="flex gap-2"><Phone className="h-4 w-4 mt-0.5 text-accent shrink-0" /> +971 4 555 0199</li>
-            <li className="flex gap-2"><MapPin className="h-4 w-4 mt-0.5 text-accent shrink-0" /> Boulevard Plaza, Downtown Dubai</li>
+            <li className="flex gap-2"><Mail className="h-4 w-4 mt-0.5 text-accent shrink-0" /> <span className="break-all">info@circuitholidays.com</span></li>
+            <li className="flex gap-2"><Phone className="h-4 w-4 mt-0.5 text-accent shrink-0" /> +971 56 2759 994</li>
+            <li className="flex gap-2"><MapPin className="h-4 w-4 mt-0.5 text-accent shrink-0" /> Head Office : 09 shabia - opp. Rich & fresh supermarket - Musaffah - ME9 - Abu Dhabi - United Arab Emirates</li>
+            <li className="flex gap-2"><MapPin className="h-4 w-4 mt-0.5 text-accent shrink-0" /> Branch Office : As Salam - 4 Ad Daqayiq St - Al Zahiyah - E16 02 - Abu Dhabi - United Arab Emirates</li>
           </ul>
         </div>
       </div>

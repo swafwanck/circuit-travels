@@ -41,7 +41,7 @@ function Home() {
   const { data: galleryItems = [], isLoading: galleryLoading } = useGallery();
   const galleryTiles = galleryItems
     .flatMap((g) => g.images.map((src) => ({ src, label: g.place || g.title })))
-    .slice(0, 6);
+    .slice(0, 8);
 
 
   const trending = packages.slice(0, 3);
@@ -316,7 +316,7 @@ function Home() {
             ))}
           </div>
         </div>
-      
+
       </section >
 
       {/* UAE ACTIVITIES */}
@@ -468,47 +468,113 @@ function Home() {
 
 
 
-      {/* <section className="container-page pb-16 sm:pb-24">
-        <div className="mb-6 sm:mb-10">
-          <SectionHeader align="left" eyebrow="Gallery" title={<>Travel <span className="text-gradient-sunset">postcards</span> in motion</>} subtitle="A rotating showcase of the destinations we love — tap through the reel." />
-        </div>
-        <GallerySlider />
-      </section> */}
+      {/* ============================================================
+    GALLERY SECTION
+============================================================ */}
 
-      {/* GALLERY PREVIEW */}
-      <section className="container-page pb-16 sm:pb-24">
+      <section className="container-page py-10 sm:py-14">
+        {/* Header */}
+        <div className="mb-8 flex items-end justify-between gap-4 sm:mb-12">
+          <SectionHeader
+            align="left"
+            eyebrow="Gallery"
+            title={
+              <>
+                Moments from the{" "}
+                <span className="text-gradient-sunset">road</span>
+              </>
+            }
+            subtitle="A visual diary of the places we send our travellers."
+          />
 
-        <div className="flex items-end justify-between gap-4 mb-8 sm:mb-12">
-          <SectionHeader align="left" eyebrow="Gallery" title={<>Moments from the <span className=" text-gradient-sunset">road</span></>} subtitle="A visual diary of the places we send our travellers." />
-          <Link to="/gallery" className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
-            Gallery <ArrowRight className="h-4 w-4" />
+          {/* Desktop Gallery Button */}
+          <Link
+            to="/gallery"
+            className="hidden shrink-0 items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white md:inline-flex"
+          >
+            Gallery
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
+
+        {/* ============================================================
+      LOADING
+  ============================================================ */}
+
         {galleryLoading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="aspect-square animate-pulse rounded-2xl bg-muted sm:rounded-3xl" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+            {Array.from({ length: 9}).map((_, i) => (
+              <div
+                key={`gallery-skeleton-${i}`}
+                className="aspect-square animate-pulse rounded-2xl bg-muted sm:rounded-3xl"
+              />
             ))}
           </div>
-        ) : galleryTiles.length ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-            {galleryTiles.map((g, i) => (
-              <Link key={`${g.label}-${i}`} to="/gallery" className="group relative aspect-square overflow-hidden rounded-2xl sm:rounded-3xl shadow-glass">
-                <img src={g.src} alt={g.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep/80 via-transparent to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
-                <span className="absolute bottom-3 left-3 text-white font-display text-sm sm:text-base font-bold">{g.label}</span>
-              </Link>
-            ))}
-          </div>
+        ) : galleryTiles.length > 0 ? (
+          <>
+            {/* ========================================================
+          GALLERY GRID
+
+          IMPORTANT:
+          slice(0, 8) means maximum 8 images.
+      ======================================================== */}
+
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              {galleryTiles.slice(0, 8).map((g, i) => (
+                <Link
+                  key={`${g.label}-${i}`}
+                  to="/gallery"
+                  className="group relative aspect-square overflow-hidden rounded-2xl shadow-glass sm:rounded-3xl"
+                >
+                  {/* Image */}
+                  <img
+                    src={g.src}
+                    alt={g.label || `Gallery image ${i + 1}`}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+
+                  {/* Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep/80 via-transparent to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-90" />
+
+                  {/* Label */}
+                  {g.label ? (
+                    <span className="absolute bottom-3 left-3 font-display text-sm font-bold text-white sm:text-base">
+                      {g.label}
+                    </span>
+                  ) : null}
+                </Link>
+              ))}
+            </div>
+
+            {/* If API returns fewer than 8 images */}
+            {/* {galleryTiles.length < 8 && (
+              <p className="mt-4 text-center text-xs text-muted-foreground">
+                Showing {galleryTiles.length} gallery images.
+              </p>
+            )} */}
+          </>
         ) : (
-          <p className="rounded-[10px]  p-8 text-center text-base text-black">
+          /* ============================================================
+             EMPTY STATE
+          ============================================================ */
+
+          <p className="rounded-[10px] p-8 text-center text-base text-black">
             No Photos
           </p>
         )}
 
-        <div className="mt-6 flex md:hidden justify-center">
-          <Link to="/gallery" className="inline-flex items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white">
-            Gallery <ArrowRight className="h-4 w-4" />
+        {/* ============================================================
+      MOBILE GALLERY BUTTON
+  ============================================================ */}
+
+        <div className="mt-6 flex justify-center md:hidden">
+          <Link
+            to="/gallery"
+            className="inline-flex items-center gap-1 rounded-[14px] bg-secondary px-5 py-2.5 text-sm font-bold text-black hover:bg-sunset hover:text-white"
+          >
+            Gallery
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>

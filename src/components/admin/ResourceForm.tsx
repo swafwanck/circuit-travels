@@ -17,6 +17,9 @@ import {
 import { Button } from "./../../components/ui/button";
 import { Label } from "./../../components/ui/label";
 
+/** Sidebar route slug for a resource key (routes use dashes). */
+export const resourceRoute = (key: string) => `/admin/${key.replace(/_/g, "-")}`;
+
 export function ResourceForm({
   resource,
   recordId,
@@ -58,7 +61,7 @@ export function ResourceForm({
     onSuccess: () => {
       toast.success(isEdit ? "Changes saved" : "Record created");
       qc.invalidateQueries({ queryKey: ["admin", resource.key] });
-      navigate({ to: `/admin/${resource.key}` as "/admin/packages" });
+      navigate({ to: resourceRoute(resource.key) as "/admin/packages" });
     },
     onError: (err: Error) => toast.error(err.message || "Save failed"),
   });
@@ -109,7 +112,7 @@ export function ResourceForm({
           size="icon"
           className="shrink-0 rounded-full"
         >
-          <Link to={`/admin/${resource.key}` as "/admin/packages"} aria-label="Back">
+          <Link to={resourceRoute(resource.key) as "/admin/packages"} aria-label="Back">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
@@ -171,7 +174,7 @@ export function ResourceForm({
 
       <div className="flex flex-wrap items-center justify-end gap-2 pb-6">
         <Button asChild type="button" variant="outline" className="rounded-full">
-          <Link to={`/admin/${resource.key}` as "/admin/packages"}>Cancel</Link>
+          <Link to={resourceRoute(resource.key) as "/admin/packages"}>Cancel</Link>
         </Button>
         <Button type="submit" disabled={save.isPending} className="rounded-full">
           {save.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}

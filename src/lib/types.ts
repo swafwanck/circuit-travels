@@ -1,16 +1,6 @@
 // Shared types mirroring the Django REST API serializers.
 export type ID = number;
 
-export interface Destination {
-  id: ID;
-  slug: string;
-  name: string;
-  country: string;
-  description: string;
-  image: string;
-  is_featured: boolean;
-}
-
 export interface Package {
   id: ID;
   slug: string;
@@ -116,18 +106,6 @@ export interface Testimonial {
   order: number;
 }
 
-export interface Blog {
-  id: ID;
-  slug: string;
-  title: string;
-  excerpt: string;
-  body: string;
-  cover: string;
-  author: string;
-  published_at: string | null;
-  is_published: boolean;
-}
-
 export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
 
 export interface Booking {
@@ -154,7 +132,7 @@ export interface Enquiry {
   email: string;
   phone: string;
   channel: "whatsapp" | "email" | "phone" | "form";
-  subject: string;
+  item_title: string;
   message: string;
   status: "new" | "in_progress" | "closed";
   package: ID | null;

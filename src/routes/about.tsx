@@ -38,26 +38,26 @@ export const Route = createFileRoute("/about")({
 const values = [
   {
     icon: Compass,
-    title: "Handpicked, never templated",
-    body: "Every itinerary is designed by a human who has walked those streets, tasted the food and slept in the beds.",
+    title: "Personalized Travel Solutions",
+    body: "Every journey is planned around your needs, preferences and budget, ensuring a comfortable and memorable travel experience.",
     accent: "bg-sunset",
   },
   {
     icon: ShieldCheck,
-    title: "Paperwork, handled",
-    body: "Visas, insurance and documents for 60+ countries — our desk carries the weight so you can carry a light bag.",
+    title: "Visa & Travel Assistance",
+    body: "From visa support to travel documentation, our experienced team helps make your international travel process simple and hassle-free.",
     accent: "bg-sunset",
   },
   {
     icon: Heart,
-    title: "Care that outlives the trip",
-    body: "From pre-departure calls to that 3 AM message on the road — we answer, always.",
+    title: "Dedicated Customer Support",
+    body: "Our team is here to support you before, during and after your journey, providing reliable assistance whenever you need it.",
     accent: "bg-sunset",
   },
   {
     icon: Sparkles,
-    title: "Fair prices, honest deals",
-    body: "No hidden fees, no fake discounts. What you see is what you pay — and often less.",
+    title: "Transparent & Cost-Effective",
+    body: "We provide competitive travel solutions with clear pricing and no unnecessary surprises, helping you travel with confidence.",
     accent: "bg-sunset",
   },
 ];
@@ -88,10 +88,8 @@ function About() {
               the <span className="text-sunset">Circuit</span> way.
             </h1>
             <p className="mt-5 text-white/90 text-lg max-w-2xl">
-              Circuit Travels &amp; Holidays LLC (سيركيوت للسفر والعطلة ذ.م.م) is a UAE-based travel house
-              crafting handpicked holidays, world-class hotels, unforgettable UAE experiences and
-              stress-free visa services for 60+ countries. A great trip is more than a booking —
-              it's a promise we sign our name on.
+              {/* Circuit Travels &amp; Holidays LLC (سيركيوت للسفر والعطلة ذ.م.م) is a UAE-based travel house */}
+              Circuit Travels &amp; Holidays L L C is a UAE-based travel agency offering reliable leisure and corporate travel solutions. Founded in 2022, we provide flights, holiday packages, visa assistance, accommodation and complete travel support with a focus on quality, convenience and customer satisfaction.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -117,16 +115,14 @@ function About() {
           <Heart className="h-8 w-8 text-black" />
           <h3 className="mt-4 font-display text-3xl font-bold">Our mission</h3>
           <p className="mt-3 text-black/85">
-            To make once-in-a-lifetime travel feel inevitable — by removing every paperwork,
-            planning and pricing headache that gets in the way.
+            To provide secure, convenient and high-quality travel services through real-time booking, secure payments, travel documentation and dedicated customer support
           </p>
         </div>
         <div className="rounded-3xl bg-sunset-gradient text-white p-8 md:p-10 shadow-premium">
           <Globe2 className="h-8 w-8 text-white" />
           <h3 className="mt-4 font-display text-3xl font-bold">Our vision</h3>
           <p className="mt-3 text-white/90">
-            A world where every traveller has a trusted concierge in their pocket — and where
-            wonder is one tap away.
+            To become a trusted leading travel agency in the UAE, creating memorable travel experiences and connecting customers to destinations worldwide.
           </p>
         </div>
       </section>
@@ -134,8 +130,8 @@ function About() {
       {/* Values */}
       <section className="container-page py-4 md:py-10">
         <div className="max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">What we stand for</p>
-          <h2 className="mt-2 font-display text-4xl md:text-5xl font-bold text-ocean-deep">
+          <p className="text-xs uppercase tracking-[0.22em] text-black">What we stand for</p>
+          <h2 className="mt-2 font-display text-4xl md:text-5xl font-bold text-black">
             Four things we never cut corners on.
           </h2>
         </div>
@@ -150,49 +146,46 @@ function About() {
               >
                 <v.icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 font-display text-lg font-bold text-ocean-deep">{v.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{v.body}</p>
+              <h3 className="mt-5 font-display text-lg font-bold text-black">{v.title}</h3>
+              <p className="mt-3  text-sm text-black leading-relaxed">{v.body}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Story + Timeline */}
-      <section className="container-page py-16 md:py-24 grid lg:grid-cols-[1fr_1.1fr] gap-10 md:gap-14 items-start">
+      <section className="container-page py-16 md:py-24  items-start text-center">
         <div className="lg:sticky lg:top-24">
-          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Our story</p>
-          <h2 className="mt-2 font-display text-4xl md:text-5xl font-bold text-ocean-deep">
+          {/* <p className="text-xs uppercase tracking-[0.22em] font-bold text-sunset">Our story</p> */}
+          <h2 className="mt-2 font-display text-4xl md:text-5xl font-bold text-black">
             A UAE travel house, built on trust and honest craft.
           </h2>
-          <p className="mt-5 text-muted-foreground leading-relaxed">
-            We started with a paper map, a landline and a hunch that people were tired of
-            copy-paste itineraries. Today, we've grown — but the promise hasn't changed. A real
-            human designs your trip, a real human answers when things wobble, and the details are
-            never someone else's problem.
+          <p className="mt-5 md:px-25 text-black leading-relaxed">
+            We deliver customer-friendly, cost-effective and hassle-free travel services. Our dedicated team focuses on personalized solutions, quality service and continuous improvement to build long-term customer trust.
           </p>
-          <div className="mt-6 rounded-3xl bg-secondary p-6 border border-border">
+          {/* <div className="mt-6 rounded-3xl bg-secondary p-6 border border-border">
             <Quote className="h-6 w-6 text-sunset" />
-            <p className="mt-3 font-display text-lg text-ocean-deep leading-relaxed">
+            <p className="mt-3 font-display text-lg text-black leading-relaxed">
               "We don't sell trips. We sell the part where you finally exhale
               on the plane, knowing every detail is handled."
             </p>
-            <p className="mt-3 text-xs uppercase tracking-wider text-muted-foreground">
+            <p className="mt-3 text-xs uppercase tracking-wider text-black">
               — Founding team
             </p>
-          </div>
+          </div> */}
         </div>
 
-        <ol className="relative border-l border-border pl-6 space-y-8">
+        {/* <ol className="relative border-l border-border pl-6 space-y-8">
           {timeline.map((t) => (
             <li key={t.title} className="relative">
               <span className="absolute -left-[33px] top-1 grid h-6 w-6 place-items-center rounded-full bg-sunset-gradient text-white text-[10px] font-bold shadow-premium">
                 <Plane className="h-3 w-3" />
               </span>
-              <h4 className="font-display text-xl font-bold text-ocean-deep">{t.title}</h4>
-              <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{t.body}</p>
+              <h4 className="font-display text-xl font-bold text-black">{t.title}</h4>
+              <p className="mt-1 text-sm text-black leading-relaxed">{t.body}</p>
             </li>
           ))}
-        </ol>
+        </ol> */}
       </section>
 
       {/* CTA */}

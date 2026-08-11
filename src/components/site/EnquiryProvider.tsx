@@ -3,88 +3,88 @@ import { X, Send, Sparkles } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { API_BASE_URL } from "./../../lib/api";
-
-const WA_NUMBER = "919000000000"; // TODO: replace with real WhatsApp number
-
-// TODO: replace with your Google Form details.
-// 1. Create a Google Form with fields: First name, Last name, Email, Phone, Message, Subject.
-// 2. Open the pre-filled link, copy each field's `entry.XXXXXXXX` id below.
-// 3. Replace GOOGLE_FORM_ID with the id in the form's edit URL.
-const GOOGLE_FORM_ID = "REPLACE_WITH_GOOGLE_FORM_ID";
-const GOOGLE_FORM_ENTRIES = {
-  firstName: "entry.1111111111",
-  lastName: "entry.2222222222",
-  email: "entry.3333333333",
-  phone: "entry.4444444444",
-  message: "entry.5555555555",
-  subject: "entry.6666666666",
-};
+import { AdyenPaymentModal, type AdyenSessionPayload } from "./AdyenPaymentModal";
 
 export type EnquiryChannel = "whatsapp" | "google_form" | "email";
 export type EnquiryContext = {
   title?: string;
   subtitle?: string;
   channel?: EnquiryChannel; // "whatsapp" only for visa; everything else goes to Google Form
-  subject?: string;
   variant?: "enquiry" | "booking";
   // Booking-only fields — when variant === "booking" and amount is provided,
   // the form submits to Django which creates a booking record + Adyen payment link.
   amount?: number;
   currency?: string;
-  itemType?: "package" | "deal" | "activity" | "hotel";
+  itemType?: "package" | "deal" | "activity" | "hotel" | "visa";
   itemId?: string;
+  /** Title of the selected item (e.g. visa country) — stored in DB + sent to WhatsApp/Google Form */
+  itemTitle?: string;
+  /** Force-show/hide the service selector (detail pages never show it). */
+  askService?: boolean;
 };
+
+/** Service options offered on the call-back / generic enquiry form. */
+const SERVICE_OPTIONS = ["package", "visa", "activity", "deal", "hotel"] as const;
 
 type Ctx = { open: (opts?: EnquiryContext) => void };
 const EnquiryCtx = createContext<Ctx>({ open: () => {} });
 
 export const useEnquiry = () => useContext(EnquiryCtx);
 
-async function submitToDjango(payload: Record<string, unknown>) {
+type EnquiryResponse = { id?: number; whatsapp_url?: string };
+
+/** Business WhatsApp number (digits only) — plain wa.me deep link, no third-party API. */
+const WHATSAPP_NUMBER = "918301847136";
+
+function buildWhatsAppLink(text: string) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+function openWhatsAppInNewTab(url: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+/**
+ * Single source of truth: Django stores the enquiry in Postgres and fans it out
+ * to Google Form (normal enquiries) or WhatsApp (visa/call-back enquiries).
+ * WhatsApp enquiries open in a separate tab while this page stays in place.
+ */
+async function submitToDjango(payload: Record<string, unknown>): Promise<EnquiryResponse | null> {
   try {
-    await fetch(`${API_BASE_URL}/api/enquiries/`, {
+    const res = await fetch(`${API_BASE_URL}/api/enquiries/`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload),
     });
+    if (!res.ok) return null;
+    return (await res.json()) as EnquiryResponse;
   } catch {
-    // Silent — Django may not be reachable in preview. The Google Form / WhatsApp path still runs.
+    return null; // Django may not be reachable in preview.
   }
 }
 
-async function submitToGoogleForm(payload: {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  message: string;
-  subject: string;
-}) {
-  try {
-    const body = new URLSearchParams();
-    body.append(GOOGLE_FORM_ENTRIES.firstName, payload.firstName);
-    body.append(GOOGLE_FORM_ENTRIES.lastName, payload.lastName);
-    body.append(GOOGLE_FORM_ENTRIES.email, payload.email);
-    body.append(GOOGLE_FORM_ENTRIES.phone, payload.phone);
-    body.append(GOOGLE_FORM_ENTRIES.message, payload.message);
-    body.append(GOOGLE_FORM_ENTRIES.subject, payload.subject);
-    await fetch(
-      `https://docs.google.com/forms/d/e/${GOOGLE_FORM_ID}/formResponse`,
-      { method: "POST", mode: "no-cors", body },
-    );
-  } catch {
-    // Google Forms with no-cors returns opaque — best-effort.
-  }
-}
 
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(false);
   const [opts, setOpts] = useState<EnquiryContext>({});
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", phone: "", message: "" });
+  const emptyForm = { firstName: "", lastName: "", email: "", phone: "", message: "", service: "" };
+  const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
+  const [payPayload, setPayPayload] = useState<AdyenSessionPayload | null>(null);
 
   const open = (o?: EnquiryContext) => { setOpts(o ?? {}); setVisible(true); };
   const close = () => setVisible(false);
+
+  // Generic / call-back enquiries ask which service the visitor needs.
+  // Detail (slug) pages already know the service, so the field is hidden there.
+  const showService =
+    opts.askService ?? (!opts.itemType && !opts.itemTitle && !opts.itemId && opts.variant !== "booking");
 
   const isBookingWithPayment =
     opts.variant === "booking" && typeof opts.amount === "number" && opts.amount > 0;
@@ -95,10 +95,15 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
     setSubmitting(true);
 
     const label = opts.variant === "booking" ? "Booking Request" : "Enquiry";
-    const subject = opts.subject ?? label;
-    const channel: EnquiryChannel = opts.channel ?? "google_form";
+    const itemTitle = opts.itemTitle ?? opts.title ?? label;
+    const isCallback = /call back|callback|assist/i.test(`${opts.title ?? ""} ${itemTitle}`);
+    const isVisaEnquiry = (opts.itemType ?? form.service) === "visa";
+    // Call-back requests and visa enquiries go to WhatsApp; everything else to Google Form.
+    const channel: EnquiryChannel =
+      opts.channel ?? (isCallback || isVisaEnquiry ? "whatsapp" : "google_form");
 
-    // ---------- Booking with payment: create booking + Adyen link, then redirect ----------
+
+    // ---------- Booking with payment: save booking, then pay on-site (Adyen Drop-in) ----------
     if (isBookingWithPayment) {
       try {
         const bookingRes = await fetch(`${API_BASE_URL}/api/bookings/`, {
@@ -113,36 +118,49 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
             amount: opts.amount,
             currency: opts.currency ?? "AED",
             notes: form.message,
+            item_title: itemTitle,
             status: "pending",
-            subject,
           }),
         });
         const booking = await bookingRes.json().catch(() => ({}));
+        if (!bookingRes.ok || !booking?.id) {
+          setSubmitting(false);
+          alert(booking?.message ?? "We couldn't save your booking. Please check your details and try again.");
+          return;
+        }
 
-        const payRes = await fetch(`${API_BASE_URL}/api/payments/adyen/create-link/`, {
+        const payRes = await fetch(`${API_BASE_URL}/api/payments/adyen/create-session/`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             booking_id: booking?.id,
-            reference: booking?.reference ?? subject,
+            reference: booking?.reference ?? itemTitle,
             customer_name: `${form.firstName} ${form.lastName}`.trim(),
             customer_email: form.email,
-            amount: opts.amount,
             currency: opts.currency ?? "AED",
-            description: subject,
+            description: itemTitle,
           }),
         });
         const pay = await payRes.json().catch(() => ({}));
 
         setSubmitting(false);
-        setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
-        close();
 
-        const link = pay?.payment_link ?? pay?.url ?? pay?.link;
-        if (link) {
-          window.location.href = link;
+        if (pay?.session?.id && pay?.client_key) {
+          setForm(emptyForm);
+          close();
+          // Open the on-site Adyen popup (card, wallets, UPI…) — no payment link.
+          setPayPayload({
+            session: pay.session,
+            client_key: pay.client_key,
+            environment: pay.environment,
+            amount: pay.amount ?? opts.amount,
+            currency: pay.currency ?? opts.currency ?? "AED",
+            booking_reference: pay.booking_reference ?? booking?.reference,
+          });
         } else {
-          alert("Booking saved. We'll email your payment link shortly.");
+          alert(
+            `Payment could not be started: ${pay?.message ?? "the payment gateway is not configured."}`,
+          );
         }
       } catch {
         setSubmitting(false);
@@ -151,44 +169,57 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // ---------- Enquiry / non-payment booking: Django + WhatsApp/Google Form ----------
+
+    // ---------- Enquiry / non-payment booking ----------
+    // Django stores the row, then routes it: visa → WhatsApp, others → Google Form.
+    const service = form.service || opts.itemType || "";
     const payload = {
-      first_name: form.firstName,
-      last_name: form.lastName,
+      name: `${form.firstName} ${form.lastName}`.trim(),
       email: form.email,
       phone: form.phone,
       message: form.message,
-      subject,
       channel,
-      variant: opts.variant ?? "enquiry",
+      // Call-back requests also use WhatsApp, but they are not visa enquiries.
+      is_visa: (opts.itemType ?? service) === "visa",
+      service,
+      source: isCallback ? "assistance" : opts.itemType || service || "home",
+      item_type: opts.itemType ?? service,
+      item_title: itemTitle,
+      item_slug: opts.itemId ?? "",
+      source_page: typeof window !== "undefined" ? window.location.pathname : "",
+      website: "", // honeypot — bots fill it, humans never see it
     };
+
+    if (channel === "whatsapp") {
+      // Open synchronously while the submit event still has a user gesture.
+      // Waiting for the API first causes browsers to block the new tab.
+      const whatsappUrl = buildWhatsAppLink(
+        [
+          isCallback ? "Request a Call Back" : "Enquiry",
+          itemTitle ? `Item: ${itemTitle}` : "",
+          service ? `Service: ${service}` : "",
+          `Name: ${payload.name}`,
+          `Email: ${form.email || "-"}`,
+          `Phone: ${form.phone || "-"}`,
+          form.message ? `Message: ${form.message}` : "",
+        ].filter(Boolean).join("\n"),
+      );
+      openWhatsAppInNewTab(whatsappUrl);
+
+      // Save the enquiry without navigating the website away from this page.
+      await submitToDjango(payload);
+      setSubmitting(false);
+      setForm(emptyForm);
+      close();
+      return;
+    }
 
     await submitToDjango(payload);
 
-    if (channel === "whatsapp") {
-      const lines = [
-        `Circuit Travels — ${label}`,
-        `Subject: ${subject}`,
-        `Name: ${form.firstName} ${form.lastName}`.trim(),
-        `Email: ${form.email}`,
-        `Phone: ${form.phone}`,
-        form.message ? `Message: ${form.message}` : null,
-      ].filter(Boolean).join("\n");
-      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines)}`, "_blank");
-    } else {
-      await submitToGoogleForm({
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
-        message: form.message,
-        subject,
-      });
-    }
-
     setSubmitting(false);
-    setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
+    setForm(emptyForm);
     close();
+
   };
 
   return (
@@ -209,7 +240,7 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-lg rounded-3xl bg-card shadow-premium max-h-[92vh] overflow-y-auto no-scrollbar"
             >
-              <div className="relative bg-hero p-5 sm:p-7 text-black overflow-hidden">
+              <div className="relative bg-hero p-5 sm:p-7 text-ocean-deep overflow-hidden">
                 <div className="absolute -top-20 -right-16 h-56 w-56 rounded-full bg-sunset/40 blur-3xl animate-blob" />
                 <button onClick={close} aria-label="Close" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full glass hover:scale-105 transition">
                   <X className="h-4 w-4" />
@@ -217,21 +248,41 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
                 <span className="relative inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em]">
                   <Sparkles className="h-3 w-3" /> {opts.variant === "booking" ? "Book Now" : "Get in Touch"}
                 </span>
-                <h3 className="relative mt-3 font-display text-2xl sm:text-3xl font-bold text-black leading-tight">
+                <h3 className="relative mt-3 font-display text-2xl sm:text-3xl font-bold leading-tight">
                   {opts.title ?? "Plan your trip with us"}
                 </h3>
-                <p className="relative mt-1.5 text-xs sm:text-sm text-black">
+                <p className="relative mt-1.5 text-xs sm:text-sm text-ocean-deep/80">
                   {opts.subtitle ?? "Share your details — we'll reply within 24 hours."}
                 </p>
               </div>
 
               <form onSubmit={submit} className="p-5 sm:p-7 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input required maxLength={80} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="First name" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-sunset" />
-                  <input maxLength={80} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} placeholder="Last name" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-sunset" />
-                  <input required type="email" maxLength={120} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-sunset" />
-                  <input required maxLength={40} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-sunset" />
-                  <textarea maxLength={1000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Additional message (optional)" rows={3} className="sm:col-span-2 rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-sunset resize-none" />
+                  <input required maxLength={80} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="First name" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ocean" />
+                  <input maxLength={80} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} placeholder="Last name (optional)" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ocean" />
+                  <input required type="email" maxLength={120} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ocean" />
+                  <input required maxLength={40} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone" className="rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ocean" />
+                  {showService ? (
+                    <div className="sm:col-span-2 animate-in fade-in slide-in-from-top-1 duration-300">
+                      {/* <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">Service</label> */}
+                      <select
+                        required
+                        value={form.service}
+                        onChange={(e) => setForm({ ...form, service: e.target.value })}
+                        className="w-full cursor-pointer appearance-none rounded-xl bg-secondary/60 bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat px-4 py-3 pr-10 text-sm outline-none transition-all duration-300 hover:bg-secondary focus:ring-2 focus:ring-ocean focus:scale-[1.01]"
+                        style={{
+                          backgroundImage:
+                            "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>\")",
+                        }}
+                      >
+                        <option value="">Select a service</option>
+                        {SERVICE_OPTIONS.map((s) => (
+                          <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+                  <textarea maxLength={1000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Additional message (optional)" rows={3} className="sm:col-span-2 rounded-xl bg-secondary/60 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ocean resize-none" />
                 </div>
                 <button type="submit" disabled={submitting} className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-sunset-gradient px-6 py-3.5 font-semibold text-white shadow-glow hover:scale-[1.02] transition-transform disabled:opacity-70">
                   {submitting
@@ -245,6 +296,7 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
           </motion.div>
         )}
       </AnimatePresence>
+      <AdyenPaymentModal payload={payPayload} onClose={() => setPayPayload(null)} />
     </EnquiryCtx.Provider>
   );
 }

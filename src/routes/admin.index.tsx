@@ -209,7 +209,7 @@ function AdminDashboard() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <StatCard
           label="Total bookings"
           value={bookingRows.length}
@@ -228,7 +228,7 @@ function AdminDashboard() {
           to="/admin/enquiries"
           tone="bg-sky text-white"
         />
-        <StatCard
+        {/* <StatCard
           label="Revenue (paid)"
           value={revenue ? revenue.toLocaleString(undefined, { maximumFractionDigits: 0 }) : 0}
           loading={payments.isLoading}
@@ -236,7 +236,7 @@ function AdminDashboard() {
           icon={CreditCard}
           to="/admin/payments"
           tone="bg-mint text-ocean-deep"
-        />
+        /> */}
         <StatCard
           label="Live packages"
           value={packages.data?.length ?? 0}

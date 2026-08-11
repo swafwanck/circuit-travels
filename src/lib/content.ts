@@ -57,7 +57,7 @@ const truthy = (v: unknown) => v === true || v === "true" || v === 1;
 
 /* ---------------- mappers ---------------- */
 
-export function mapPackage(r: Row): UIPackage {
+export function mapPackage(r: Row): UIPackageFull {
   const gallery = mediaList(r.gallery_images);
   const image = media(r.image) || gallery[0] || "";
   const price = num(r.price);
@@ -84,8 +84,11 @@ export function mapPackage(r: Row): UIPackage {
       title: str(it.title),
       detail: str(it.description || it.detail),
     })),
+    terms: arr(r.terms),
   };
 }
+
+export type UIPackageFull = UIPackage & { terms: string[] };
 
 export type UIDealFull = UIDeal & {
   destination: string;
@@ -293,15 +296,6 @@ export function mapGallery(r: Row): UIGalleryItem {
   };
 }
 
-export type UISpotlight = {
-  id: string;
-  title: string;
-  summary: string;
-  buttonText: string;
-  name: string;
-  image: string;
-};
-
 export type UITestimonial = { id: string; title: string; description: string };
 
 /* ---------------- query hooks ---------------- */
@@ -440,28 +434,6 @@ export function useHeroSlides() {
           eyebrow: str(r.name),
           buttonText: str(r.button_text),
           buttonLink: str(r.button_link) || "/packages",
-          image: media(r.image),
-        }));
-    },
-    ...opts,
-  });
-}
-
-export function useSpotlight() {
-
-  return useQuery({
-    queryKey: ["spotlight"],
-    queryFn: async (): Promise<UISpotlight[]> => {
-      const rows = await list("/api/home-spotlight/");
-      return rows
-        .filter((r) => r.is_active !== false)
-        .sort((a, b) => num(a.order) - num(b.order))
-        .map((r) => ({
-          id: str(r.id),
-          title: str(r.title),
-          summary: str(r.short_description),
-          buttonText: str(r.button_text),
-          name: str(r.name),
           image: media(r.image),
         }));
     },

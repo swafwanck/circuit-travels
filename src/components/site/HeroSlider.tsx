@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { useSpotlight, useHomePackages, useHeroSlides } from "./../../lib/content";
+import { useHomePackages, useHeroSlides } from "./../../lib/content";
 
 type Slide = {
   image: string;
@@ -23,7 +23,7 @@ const ACCENTS = [
 export function HeroSlider() {
   const [i, setI] = useState(0);
   const { data: hero = [] } = useHeroSlides();
-  const { data: spotlight = [] } = useSpotlight();
+  // const { data: spotlight = [] } = useSpotlight();
   const { data: packages = [] } = useHomePackages();
 
   const slides: Slide[] = hero.length
@@ -35,15 +35,15 @@ export function HeroSlider() {
         cta: { label: h.buttonText || "Explore packages", to: h.buttonLink || "/packages" },
         accent: ACCENTS[k % ACCENTS.length],
       }))
-    : spotlight.length
-    ? spotlight.map((sp, k) => ({
-        image: sp.image,
-        eyebrow: sp.name || "Spotlight",
-        title: sp.title,
-        subtitle: sp.summary,
-        cta: { label: sp.buttonText || "Explore packages", to: "/packages" },
-        accent: ACCENTS[k % ACCENTS.length],
-      }))
+    // : spotlight.length
+    // ? spotlight.map((sp, k) => ({
+    //     image: sp.image,
+    //     eyebrow: sp.name || "Spotlight",
+    //     title: sp.title,
+    //     subtitle: sp.summary,
+    //     cta: { label: sp.buttonText || "Explore packages", to: "/packages" },
+    //     accent: ACCENTS[k % ACCENTS.length],
+    //   }))
     : packages.slice(0, 4).map((p, k) => ({
         image: p.image,
         eyebrow: p.destination || "Featured",

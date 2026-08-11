@@ -36,8 +36,54 @@ export type ResourceField = {
   group?: string; // form section
   full?: boolean; // full-width in the form grid
   showFor?: { field: string; values: string[] }; // conditional visibility
-
+  /** Derived (read-only) column value for the list table. */
+  compute?: (row: Record<string, unknown>) => string;
 };
+
+/** Canonical enquiry sources shown in the admin. */
+export const ENQUIRY_SOURCES = [
+  "home",
+  "assistance",
+  "package",
+  "deal",
+  "visa",
+  "activity",
+  "hotel",
+  "deal package",
+  "deal visa",
+  "deal activity",
+  "deal hotel",
+] as const;
+
+/**
+ * Enquiries are stored with `item_type` + `source_page` (no `source` column),
+ * so the admin derives a friendly source label from what the API returns.
+ */
+export function enquirySource(row: Record<string, unknown>): string {
+  const s = (k: string) => String(row[k] ?? "").toLowerCase();
+  const stored = s("source").trim();
+  if (stored) return stored;
+  const page = s("source_page");
+  const type = s("item_type") || s("service");
+  const itemTitle = s("item_title");
+  const isDeal = type === "deal" || page.includes("/deal") || itemTitle.includes("deal");
+
+  const base =
+    type === "visa" || page.includes("/visa")
+      ? "visa"
+      : type === "hotel" || page.includes("/hotel")
+        ? "hotel"
+        : type === "activity" || page.includes("/activities")
+          ? "activity"
+          : type === "package" || page.includes("/package")
+            ? "package"
+            : "";
+
+  if (isDeal) return base ? `deal ${base}` : "deal";
+  if (base) return base;
+  if (itemTitle.includes("call back") || itemTitle.includes("assist")) return "assistance";
+  return "home";
+}
 
 export type Resource = {
   key: string;
@@ -76,15 +122,17 @@ const image = (name = "image", label = "Main image"): ResourceField => ({
   type: "image",
   accept: "image/png,image/jpeg,image/jpg,image/webp,image/avif",
   group: G.media,
+  listVisible: true,
 });
 
 const galleryImages: ResourceField = {
   name: "gallery_images",
-  label: "Gallery images (up to 5)",
+  label: "Gallery images (multiple)",
   type: "gallery",
   accept: "image/png,image/jpeg,image/jpg,image/webp",
   group: G.media,
   full: true,
+  listVisible: true,
 };
 
 const shortDescription: ResourceField = {
@@ -278,12 +326,12 @@ const isActive: ResourceField = {
 };
 
 const enquiryPeople: ResourceField[] = [
-  { name: "first_name", label: "First name", type: "text", required: true, listVisible: true, group: G.customer },
-  { name: "last_name", label: "Last name", type: "text", listVisible: true, group: G.customer },
+  { name: "name", label: "Name", type: "text", required: true, listVisible: true, group: G.customer },
   { name: "phone", label: "Phone", type: "text", listVisible: true, group: G.customer },
   { name: "email", label: "Email", type: "email", listVisible: true, group: G.customer },
-  { name: "message", label: "Additional message", type: "textarea", full: true, group: G.customer },
+  { name: "message", label: "Message", type: "textarea", full: true, listVisible: true, group: G.customer },
 ];
+
 
 const bookingStatus: ResourceField = {
   name: "payment_status",
@@ -373,6 +421,7 @@ export const RESOURCES: Record<string, Resource> = {
       price(),
       image(),
       image("flag", "Flag image"),
+      galleryImages,
       overview,
       documentsRequired,
       eligibility,
@@ -411,9 +460,8 @@ export const RESOURCES: Record<string, Resource> = {
     path: "/api/gallery/",
     fields: [
       { name: "title", label: "Title", type: "text", required: true, listVisible: true, group: G.basic },
-      { name: "kind", label: "Kind", type: "select", options: ["image", "video"], required: true, listVisible: true, group: G.basic },
       { name: "place", label: "Place", type: "text", listVisible: true, group: G.basic },
-      { name: "images", label: "Images (multiple)", type: "gallery", accept: "image/*", group: G.media, full: true },
+      { name: "images", label: "Images (multiple)", type: "gallery", accept: "image/*", group: G.media, full: true, listVisible: true },
       { name: "videos", label: "Videos (multiple files)", type: "gallery", accept: "video/*", group: G.media, full: true },
       { name: "video_url", label: "Video URL (YouTube)", type: "url", group: G.media, full: true },
       showOnHome,
@@ -430,9 +478,7 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "name", label: "Eyebrow / small name", type: "text", listVisible: true, group: G.basic },
       shortDescription,
       { name: "button_text", label: "Button text", type: "text", listVisible: true, group: G.basic },
-      { name: "button_link", label: "Button link", type: "text", placeholder: "/packages", group: G.basic },
       image("image", "Slide image"),
-      { name: "order", label: "Order", type: "number", listVisible: true, group: G.basic },
       isActive,
     ],
   },
@@ -443,24 +489,7 @@ export const RESOURCES: Record<string, Resource> = {
     label: "Gallery Slider (Home)",
     path: "/api/home-gallery-slider/",
     fields: [
-      { name: "title", label: "Internal title", type: "text", required: true, listVisible: true, group: G.basic },
-      { name: "images", label: "Slider images (multiple)", type: "gallery", accept: "image/*", group: G.media, full: true },
-      { name: "order", label: "Order", type: "number", listVisible: true, group: G.basic },
-      isActive,
-    ],
-  },
-
-  spotlight: {
-    key: "spotlight",
-    label: "Package Spotlight (Home)",
-    path: "/api/home-spotlight/",
-    fields: [
-      { name: "title", label: "Title", type: "text", required: true, listVisible: true, group: G.basic },
-      shortDescription,
-      { name: "button_text", label: "Button text", type: "text", listVisible: true, group: G.basic },
-      { name: "name", label: "Small name", type: "text", listVisible: true, group: G.basic },
-      image("image", "Small image"),
-      { name: "order", label: "Order", type: "number", group: G.basic },
+      { name: "images", label: "Slider images (multiple)", type: "gallery", accept: "image/*", group: G.media, full: true, listVisible: true },
       isActive,
     ],
   },
@@ -482,7 +511,7 @@ export const RESOURCES: Record<string, Resource> = {
       },
       { name: "title", label: "Title", type: "text", required: true, listVisible: true, group: G.basic },
       slugFrom("title"),
-      cat(["visa", "hotel"], { name: "destination", label: "Destination", type: "text", listVisible: true, group: G.basic }),
+      { name: "destination", label: "Destination", type: "text", listVisible: true, group: G.basic },
       cat(["visa"], { name: "visa_type", label: "Visa type", type: "text", group: G.basic }),
       cat(["visa"], { name: "validity", label: "Visa validity", type: "text", group: G.basic }),
       shortDescription,
@@ -490,7 +519,7 @@ export const RESOURCES: Record<string, Resource> = {
       offerPrice,
       offerPercent,
       image(),
-      cat(["package", "hotel", "activity"], galleryImages),
+      galleryImages,
       overview,
       cat(["package", "activity"], highlights),
       cat(["package", "activity"], included),
@@ -523,7 +552,7 @@ export const RESOURCES: Record<string, Resource> = {
     path: "/api/testimonials/",
     fields: [
       { name: "title", label: "Title", type: "text", required: true, listVisible: true, group: G.basic },
-      { name: "description", label: "Description", type: "textarea", required: true, full: true, group: G.basic },
+      { name: "description", label: "Description", type: "textarea", required: true, listVisible: true, full: true, group: G.basic },
       isActive,
     ],
   },
@@ -537,16 +566,34 @@ export const RESOURCES: Record<string, Resource> = {
         name: "source",
         label: "Source",
         type: "select",
-        options: ["home", "package", "deal", "activity", "visa", "hotel"],
+        options: [...ENQUIRY_SOURCES],
+        listVisible: true,
+        group: G.basic,
+        compute: enquirySource,
+      },
+      {
+        name: "item_type",
+        label: "Type",
+        type: "select",
+        options: ["package", "deal", "activity", "visa", "hotel"],
         listVisible: true,
         group: G.basic,
       },
-      { name: "category", label: "Deal category", type: "select", options: DEAL_CATEGORIES, group: G.basic },
-      { name: "item_name", label: "Item name", type: "text", listVisible: true, group: G.basic, help: "Package / deal / activity / visa / hotel name." },
+      { name: "item_title", label: "Title", type: "text", listVisible: true, group: G.basic, help: "Package / deal / activity / visa / hotel name." },
+      { name: "service", label: "Service", type: "select", options: ["package", "visa", "activity", "deal", "hotel"], listVisible: true, group: G.basic },
       ...enquiryPeople,
-      { name: "handled", label: "Handled", type: "boolean", listVisible: true, group: G.visibility },
+      { name: "is_visa", label: "Visa enquiry (WhatsApp)", type: "boolean", group: G.visibility },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        options: ["new", "in_progress", "closed"],
+        listVisible: true,
+        group: G.visibility,
+      },
     ],
   },
+
 
   payment_links: {
     key: "payment_links",
@@ -571,8 +618,8 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "name", label: "Name", type: "text", required: true, listVisible: true, group: G.customer },
       { name: "phone", label: "Phone", type: "text", listVisible: true, group: G.customer },
       { name: "email", label: "Email", type: "email", listVisible: true, group: G.customer },
-      { name: "subject", label: "Subject", type: "text", listVisible: true, group: G.customer },
-      { name: "message", label: "Additional message", type: "textarea", full: true, group: G.customer },
+      { name: "service", label: "Service", type: "select", options: ["package", "visa", "activity", "deal", "hotel"], listVisible: true, group: G.customer },
+      { name: "message", label: "Message", type: "textarea", full: true, listVisible: true, group: G.customer },
       { name: "handled", label: "Handled", type: "boolean", listVisible: true, group: G.visibility },
     ],
   },
@@ -584,22 +631,28 @@ export const RESOURCES: Record<string, Resource> = {
     fields: [
       { name: "reference", label: "Reference", type: "text", listVisible: true, group: G.basic },
       {
-        name: "booking_type",
+        name: "item_type",
         label: "Booking type",
         type: "select",
-        options: ["package", "deal_package", "activity", "deal_activity", "hotel", "deal_hotel", "visa"],
+        options: ["package", "hotel", "activity", "visa"],
         required: true,
         listVisible: true,
         group: G.basic,
       },
-      { name: "item_name", label: "Package / hotel / activity name", type: "text", required: true, listVisible: true, group: G.basic },
-      { name: "activity_name", label: "Activity name", type: "text", group: G.basic },
-      { name: "duration", label: "Package duration", type: "text", group: G.basic },
-      ...enquiryPeople,
-      price("Price (AED)"),
+      { name: "item_title", label: "Package / hotel / activity name", type: "text", listVisible: true, group: G.basic },
+      { name: "item_slug", label: "Item slug", type: "text", group: G.basic },
+      { name: "travel_date", label: "Travel date", type: "date", group: G.basic },
+      { name: "pax", label: "Pax", type: "number", group: G.basic },
+      { name: "customer_name", label: "Customer name", type: "text", required: true, listVisible: true, group: G.customer },
+      { name: "customer_phone", label: "Phone", type: "text", listVisible: true, group: G.customer },
+      { name: "customer_email", label: "Email", type: "email", listVisible: true, group: G.customer },
+      { name: "notes", label: "Notes", type: "textarea", full: true, group: G.customer },
+      { name: "total_amount", label: "Total amount (AED)", type: "number", required: true, listVisible: true, group: G.pricing },
+      { name: "currency", label: "Currency", type: "text", placeholder: "AED", group: G.pricing },
       bookingStatus,
     ],
   },
+
 
   payments: {
     key: "payments",
@@ -618,20 +671,6 @@ export const RESOURCES: Record<string, Resource> = {
     ],
   },
 
-  destinations: {
-    key: "destinations",
-    label: "Destinations",
-    path: "/api/destinations/",
-    fields: [
-      { name: "name", label: "Name", type: "text", required: true, listVisible: true, group: G.basic },
-      slugFrom("name"),
-      { name: "country", label: "Country", type: "text", listVisible: true, group: G.basic },
-      shortDescription,
-      image(),
-      showOnHome,
-      isActive,
-    ],
-  },
 
   settings: {
     key: "settings",
