@@ -91,11 +91,11 @@ export function HeroSlider() {
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="max-w-2xl text-white"
           >
-            <span className="inline-flex items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em]">
+            <span className="inline-flex items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[10px] font-bold uppercase text-black tracking-[0.2em]">
               <Sparkles className="h-3 w-3 text-sunset" /> {s.eyebrow}
             </span>
             <h2 className="mt-4 font-display text-4xl md:text-6xl lg:text-7xl font-bold leading-[0.95]">{s.title}</h2>
-            <p className="mt-3 text-white/85 text-base md:text-lg max-w-xl">{s.subtitle}</p>
+            <p className="mt-5  text-base text-white md:text-lg max-w-xl">{s.subtitle}</p>
             <Link
               to={s.cta.to}
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-white text-ocean-deep px-6 py-3 font-semibold shadow-premium hover:scale-[1.03] transition-transform"

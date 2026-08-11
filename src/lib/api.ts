@@ -1,7 +1,8 @@
 // Django REST API client for the admin panel.
 // Update API_BASE_URL when your Django backend is deployed, or set VITE_API_URL.
 export const API_BASE_URL =
-  (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
+  // (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
+  (import.meta.env.VITE_API_URL as string | undefined) ?? "https://backendcircuit.onrender.com";
 
 const TOKEN_KEY = "admin_access_token";
 const REFRESH_KEY = "admin_refresh_token";
