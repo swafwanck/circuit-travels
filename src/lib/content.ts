@@ -1,7 +1,7 @@
 // Live content layer — every public page reads from the Django REST API via axios.
 import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
-import { API_BASE_URL, getToken } from "./api";
+import { API_BASE_URL } from "./api";
 import type {
   Package as UIPackage,
   Deal as UIDeal,
@@ -16,11 +16,9 @@ export const http = axios.create({
   timeout: 20000,
 });
 
-http.interceptors.request.use((config) => {
-  const token = getToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
+// Public site content is readable by everyone. We deliberately do NOT attach the
+// admin token here: a stale/expired token would otherwise make logged-out
+// visitors see nothing until an admin signs in again.
 
 type Row = Record<string, any>;
 

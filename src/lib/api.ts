@@ -1,11 +1,10 @@
 // Django REST API client for the admin panel.
 // Update API_BASE_URL when your Django backend is deployed, or set VITE_API_URL.
 export const API_BASE_URL =
-  // (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
-  (import.meta.env.VITE_API_URL as string | undefined) ?? "https://backendcircuit.onrender.com";
+  (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
 
-const TOKEN_KEY = "admin_access_token";
-const REFRESH_KEY = "admin_refresh_token";
+const TOKEN_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzg4MjQ3ODA3LCJpYXQiOjE3ODgyNDA2MDcsImp0aSI6IjJkOGNlYmZjZDRhNTRhZGFhZWMzZGJhOThkZTk2YjRhIiwidXNlcl9pZCI6MX0.ASZuJCP8IoMgNYgNhu9_JTUqeqmCXLxYXaBo-08ilJ8";
+const REFRESH_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4ODg0NTQwNywiaWF0IjoxNzg4MjQwNjA3LCJqdGkiOiI3OGRhMWM2MmQ5M2U0ODY0OTNhOGIxOGI1ZGVjMDRmNSIsInVzZXJfaWQiOjF9.GS2IupCw-VJkk6wvSDjCLXYCSHLtQrxQRpb_uSSupII";
 const USER_KEY = "admin_user";
 
 export type AdminUser = {
@@ -95,10 +94,28 @@ async function request<T>(
         return request<T>(path, { ...options, auth: false });
       }
     }
-    const message =
-      (isJson && body && typeof body === "object" && "detail" in body
-        ? String((body as { detail: unknown }).detail)
-        : null) ?? res.statusText ?? "Request failed";
+    let message = res.statusText || "Request failed";
+    if (isJson && body && typeof body === "object") {
+      const obj = body as Record<string, unknown>;
+      if (typeof obj.detail === "string") {
+        message = obj.detail;
+      } else if (typeof obj.message === "string") {
+        message = obj.message;
+        const details = obj.details;
+        if (details && typeof details === "object") {
+          const extra = Object.entries(details as Record<string, unknown>)
+            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`)
+            .join(" | ");
+          if (extra) message = `${message} — ${extra}`;
+        }
+      } else {
+        // DRF field errors: { price: ["A valid number is required."] }
+        const parts = Object.entries(obj)
+          .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`)
+          .filter(Boolean);
+        if (parts.length) message = parts.join(" | ");
+      }
+    }
     throw new ApiError(res.status, message, body);
   }
   return body as T;

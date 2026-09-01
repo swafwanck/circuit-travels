@@ -54,9 +54,19 @@ export function ResourceForm({
 
   const save = useMutation({
     mutationFn: async () => {
-      const body = buildPayload(form, resource.fields);
-      if (isEdit) return api.patch<Row>(`${resource.path}${recordId}/`, body);
-      return api.post<Row>(resource.path, body);
+      if (isEdit) {
+        // PATCH only what actually changed — re-sending every untouched field
+        // (image URLs, slugs, JSON blocks) could fail validation and silently
+        // block simple edits such as toggling "Active".
+        const changedFields = record
+          ? resource.fields.filter(
+              (f) => JSON.stringify(form[f.name] ?? null) !== JSON.stringify(record[f.name] ?? null),
+            )
+          : resource.fields;
+        const body = buildPayload(form, changedFields.length ? changedFields : resource.fields);
+        return api.patch<Row>(`${resource.path}${recordId}/`, body);
+      }
+      return api.post<Row>(resource.path, buildPayload(form, resource.fields));
     },
     onSuccess: () => {
       toast.success(isEdit ? "Changes saved" : "Record created");
